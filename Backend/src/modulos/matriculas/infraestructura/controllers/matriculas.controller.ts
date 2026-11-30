@@ -23,8 +23,13 @@ export class MatriculasController {
 
   @Get('curso/:cursoId')
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR)
-  listarPorCurso(@InstitucionActual() institucionId: string, @Param('cursoId') cursoId: string) {
-    return this.matriculasService.listarPorCurso(institucionId, cursoId);
+  listarPorCurso(
+    @InstitucionActual() institucionId: string,
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('cursoId') cursoId: string,
+  ) {
+    const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
+    return this.matriculasService.listarPorCurso(institucionId, cursoId, profesorId);
   }
 
   @Get('mias')

@@ -46,7 +46,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 8. `fix: show date-only values without timezone shift`
 - [x] 9. `fix: notify absence only when status changes`
 - [x] 10. `fix: verify material belongs to course before deleting`
-- [ ] 11. `fix: limit enrollment listing to the course teacher`
+- [x] 11. `fix: limit enrollment listing to the course teacher`
 - [ ] 12. `fix: limit student data visible to teachers`
 - [ ] 13. `fix: restrict course access by role`
 - [ ] 14. `fix: allow unassigning a course teacher`
