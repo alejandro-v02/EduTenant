@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { MatriculaOrmEntity } from '../../../matriculas/infraestructura/persistencia/matricula.orm-entity';
 import { Curso, DatosCrearCurso } from '../../dominio/curso.entity';
 import { CursoRepositorio } from '../../dominio/curso.repositorio';
 import { CursoOrmEntity } from './curso.orm-entity';
@@ -30,6 +31,17 @@ export class CursosRepositorioTypeOrm implements CursoRepositorio {
 
   async listarPorProfesor(institucionId: string, profesorId: string): Promise<Curso[]> {
     const encontradas = await this.repositorio.find({ where: { institucionId, profesorId } });
+    return encontradas.map((entidad) => this.aDominio(entidad));
+  }
+
+  async listarPorEstudiante(institucionId: string, estudianteId: string): Promise<Curso[]> {
+    const encontradas = await this.repositorio
+      .createQueryBuilder('curso')
+      .innerJoin(MatriculaOrmEntity, 'matricula', 'matricula.cursoId = curso.id')
+      .where('curso.institucionId = :institucionId', { institucionId })
+      .andWhere('matricula.institucionId = :institucionId')
+      .andWhere('matricula.estudianteId = :estudianteId', { estudianteId })
+      .getMany();
     return encontradas.map((entidad) => this.aDominio(entidad));
   }
 

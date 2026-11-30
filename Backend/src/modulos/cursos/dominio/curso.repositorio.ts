@@ -10,6 +10,8 @@ export abstract class CursoRepositorio {
   abstract buscarPorIdEnInstitucion(id: string, institucionId: string): Promise<Curso | null>;
   abstract listarPorInstitucion(institucionId: string): Promise<Curso[]>;
   abstract listarPorProfesor(institucionId: string, profesorId: string): Promise<Curso[]>;
+  /** Cursos en los que el estudiante está matriculado. */
+  abstract listarPorEstudiante(institucionId: string, estudianteId: string): Promise<Curso[]>;
   abstract actualizar(
     id: string,
     institucionId: string,

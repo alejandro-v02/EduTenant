@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
+import { UsuarioAutenticado } from '../../../compartido/tipos/usuario-autenticado.interface';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
 import { Curso } from '../dominio/curso.entity';
 import { CursoRepositorio } from '../dominio/curso.repositorio';
@@ -30,19 +31,30 @@ export class CursosService {
     });
   }
 
-  listar(institucionId: string): Promise<Curso[]> {
+  /** El coordinador ve todos los cursos; profesor y estudiante, sólo los suyos. */
+  listar(institucionId: string, solicitante: UsuarioAutenticado): Promise<Curso[]> {
+    if (solicitante.rol === RolUsuario.PROFESOR) {
+      return this.cursoRepositorio.listarPorProfesor(institucionId, solicitante.id);
+    }
+    if (solicitante.rol === RolUsuario.ESTUDIANTE) {
+      return this.cursoRepositorio.listarPorEstudiante(institucionId, solicitante.id);
+    }
     return this.cursoRepositorio.listarPorInstitucion(institucionId);
   }
 
-  listarPropios(institucionId: string, profesorId: string): Promise<Curso[]> {
-    return this.cursoRepositorio.listarPorProfesor(institucionId, profesorId);
-  }
-
-  async obtener(institucionId: string, id: string): Promise<Curso> {
+  async obtener(institucionId: string, id: string, solicitante: UsuarioAutenticado): Promise<Curso> {
     const curso = await this.cursoRepositorio.buscarPorIdEnInstitucion(id, institucionId);
     if (!curso) {
       throw new NotFoundException('Curso no encontrado');
     }
+
+    if (solicitante.rol !== RolUsuario.COORDINADOR) {
+      const propios = await this.listar(institucionId, solicitante);
+      if (!propios.some((propio) => propio.id === curso.id)) {
+        throw new ForbiddenException('No tienes permisos sobre este curso');
+      }
+    }
+
     return curso;
   }
 

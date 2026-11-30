@@ -25,16 +25,17 @@ export class CursosController {
   @Get()
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR, RolUsuario.ESTUDIANTE)
   listar(@InstitucionActual() institucionId: string, @UsuarioActual() usuario: UsuarioAutenticado) {
-    if (usuario.rol === RolUsuario.PROFESOR) {
-      return this.cursosService.listarPropios(institucionId, usuario.id);
-    }
-    return this.cursosService.listar(institucionId);
+    return this.cursosService.listar(institucionId, usuario);
   }
 
   @Get(':id')
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR, RolUsuario.ESTUDIANTE)
-  obtener(@InstitucionActual() institucionId: string, @Param('id') id: string) {
-    return this.cursosService.obtener(institucionId, id);
+  obtener(
+    @InstitucionActual() institucionId: string,
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('id') id: string,
+  ) {
+    return this.cursosService.obtener(institucionId, id, usuario);
   }
 
   @Patch(':id')
