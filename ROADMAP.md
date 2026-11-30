@@ -38,7 +38,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 3. `chore: remove outdated src.zip snapshot`
 - [x] 4. `chore: add editorconfig and prettier settings`
 - [x] 5. `chore: add backend eslint configuration`
-- [ ] 6. `style: apply formatting rules to backend`
+- [x] 6. `style: apply formatting rules to backend`
 
 ## Fase 1: Corrección de errores
 

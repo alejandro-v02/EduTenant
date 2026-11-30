@@ -39,11 +39,7 @@ export class CursosController {
 
   @Patch(':id')
   @Roles(RolUsuario.COORDINADOR)
-  actualizar(
-    @InstitucionActual() institucionId: string,
-    @Param('id') id: string,
-    @Body() dto: ActualizarCursoDto,
-  ) {
+  actualizar(@InstitucionActual() institucionId: string, @Param('id') id: string, @Body() dto: ActualizarCursoDto) {
     return this.cursosService.actualizar(institucionId, id, dto);
   }
 

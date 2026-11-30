@@ -9,10 +9,7 @@ import { NotificacionesController } from './infraestructura/controllers/notifica
 @Module({
   imports: [TypeOrmModule.forFeature([NotificacionOrmEntity])],
   controllers: [NotificacionesController],
-  providers: [
-    NotificacionesService,
-    { provide: NotificacionRepositorio, useClass: NotificacionesRepositorioTypeOrm },
-  ],
+  providers: [NotificacionesService, { provide: NotificacionRepositorio, useClass: NotificacionesRepositorioTypeOrm }],
   exports: [NotificacionesService],
 })
 export class NotificacionesModule {}

@@ -53,9 +53,7 @@ export class SuperadministradorService {
     private readonly cursoRepositorio: CursoRepositorio,
   ) {}
 
-  async crearInstitucionConCoordinador(
-    datos: DatosCrearInstitucionConCoordinador,
-  ): Promise<ResultadoCrearInstitucion> {
+  async crearInstitucionConCoordinador(datos: DatosCrearInstitucionConCoordinador): Promise<ResultadoCrearInstitucion> {
     const slugExistente = await this.institucionRepositorio.buscarPorSlug(datos.slug);
     if (slugExistente) {
       throw new ConflictException('Ya existe una institución con ese slug');

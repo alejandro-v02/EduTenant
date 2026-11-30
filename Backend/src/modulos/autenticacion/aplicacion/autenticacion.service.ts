@@ -108,12 +108,12 @@ export class AutenticacionService {
     }
     return Boolean(
       usuario.apellido &&
-        usuario.tipoDocumento &&
-        usuario.numeroDocumento &&
-        usuario.telefono &&
-        usuario.direccion &&
-        usuario.departamento &&
-        usuario.municipio,
+      usuario.tipoDocumento &&
+      usuario.numeroDocumento &&
+      usuario.telefono &&
+      usuario.direccion &&
+      usuario.departamento &&
+      usuario.municipio,
     );
   }
 }

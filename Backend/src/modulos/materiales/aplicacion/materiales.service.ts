@@ -48,7 +48,12 @@ export class MaterialesService {
     return material;
   }
 
-  private async avisarMaterialNuevo(institucionId: string, cursoId: string, nombreCurso: string, titulo: string): Promise<void> {
+  private async avisarMaterialNuevo(
+    institucionId: string,
+    cursoId: string,
+    nombreCurso: string,
+    titulo: string,
+  ): Promise<void> {
     const matriculas = await this.matriculaRepositorio.listarPorCurso(institucionId, cursoId);
     await Promise.all(
       matriculas.map(async (matricula) => {

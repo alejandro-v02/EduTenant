@@ -53,7 +53,12 @@ export class AsistenciaService {
     return registro;
   }
 
-  private async avisarInasistencia(institucionId: string, cursoId: string, estudianteId: string, fecha: Date): Promise<void> {
+  private async avisarInasistencia(
+    institucionId: string,
+    cursoId: string,
+    estudianteId: string,
+    fecha: Date,
+  ): Promise<void> {
     const [curso, estudiante] = await Promise.all([
       this.cursoRepositorio.buscarPorIdEnInstitucion(cursoId, institucionId),
       this.usuarioRepositorio.buscarPorId(estudianteId),

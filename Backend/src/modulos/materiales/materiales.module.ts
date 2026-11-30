@@ -21,10 +21,7 @@ import { MaterialesController } from './infraestructura/controllers/materiales.c
     NotificacionesModule,
   ],
   controllers: [MaterialesController],
-  providers: [
-    MaterialesService,
-    { provide: MaterialRepositorio, useClass: MaterialesRepositorioTypeOrm },
-  ],
+  providers: [MaterialesService, { provide: MaterialRepositorio, useClass: MaterialesRepositorioTypeOrm }],
   exports: [MaterialRepositorio],
 })
 export class MaterialesModule {}

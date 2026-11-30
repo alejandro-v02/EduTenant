@@ -44,7 +44,13 @@ export class CorreoService {
   }
 
   /** Sólo se envía si la nota está por debajo de {@link UMBRAL_NOTA_BAJA} (sobre 10). */
-  async enviarAvisoNotaBaja(destinatario: string, nombre: string, curso: string, valor: number, descripcion: string): Promise<void> {
+  async enviarAvisoNotaBaja(
+    destinatario: string,
+    nombre: string,
+    curso: string,
+    valor: number,
+    descripcion: string,
+  ): Promise<void> {
     if (valor >= UMBRAL_NOTA_BAJA) return;
 
     await this.enviar(
