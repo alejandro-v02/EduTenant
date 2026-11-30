@@ -8,7 +8,7 @@ import { CursoRepositorio } from '../dominio/curso.repositorio';
 interface DatosCurso {
   nombre: string;
   descripcion?: string;
-  profesorId?: string;
+  profesorId?: string | null;
 }
 
 @Injectable()
