@@ -75,7 +75,7 @@ export default function GestionCursos() {
 
     const datos = {
       nombre: valores.nombre,
-      descripcion: valores.descripcion || undefined,
+      descripcion: valores.descripcion,
       profesorId: valores.profesorId || null,
     };
 

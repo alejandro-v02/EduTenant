@@ -7,7 +7,7 @@ import { CursoRepositorio } from '../dominio/curso.repositorio';
 
 interface DatosCurso {
   nombre: string;
-  descripcion?: string;
+  descripcion?: string | null;
   profesorId?: string | null;
 }
 
@@ -26,7 +26,7 @@ export class CursosService {
     return this.cursoRepositorio.crear({
       institucionId,
       nombre: datos.nombre,
-      descripcion: datos.descripcion ?? null,
+      descripcion: this.normalizarDescripcion(datos.descripcion),
       profesorId: datos.profesorId ?? null,
     });
   }
@@ -62,11 +62,20 @@ export class CursosService {
     if (datos.profesorId) {
       await this.validarProfesorDeInstitucion(institucionId, datos.profesorId);
     }
-    return this.cursoRepositorio.actualizar(id, institucionId, datos);
+    const cambios = { ...datos };
+    if (datos.descripcion !== undefined) {
+      cambios.descripcion = this.normalizarDescripcion(datos.descripcion);
+    }
+    return this.cursoRepositorio.actualizar(id, institucionId, cambios);
   }
 
   eliminar(institucionId: string, id: string): Promise<void> {
     return this.cursoRepositorio.eliminar(id, institucionId);
+  }
+
+  /** Una descripción en blanco equivale a no tener descripción. */
+  private normalizarDescripcion(descripcion: string | null | undefined): string | null {
+    return descripcion?.trim() || null;
   }
 
   private async validarProfesorDeInstitucion(institucionId: string, profesorId: string): Promise<void> {

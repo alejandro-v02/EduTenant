@@ -50,7 +50,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 12. `fix: limit student data visible to teachers`
 - [x] 13. `fix: restrict course access by role`
 - [x] 14. `fix: allow unassigning a course teacher`
-- [ ] 15. `fix: allow clearing a course description`
+- [x] 15. `fix: allow clearing a course description`
 - [ ] 16. `fix: validate uuid route parameters`
 - [ ] 17. `fix: return conflict on duplicate document number`
 - [ ] 18. `fix: log email errors returned by the provider`
