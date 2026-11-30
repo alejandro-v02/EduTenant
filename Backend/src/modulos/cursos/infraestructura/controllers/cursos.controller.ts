@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -25,23 +25,24 @@ export class CursosController {
   @Get()
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR, RolUsuario.ESTUDIANTE)
   listar(@InstitucionActual() institucionId: string, @UsuarioActual() usuario: UsuarioAutenticado) {
-    if (usuario.rol === RolUsuario.PROFESOR) {
-      return this.cursosService.listarPropios(institucionId, usuario.id);
-    }
-    return this.cursosService.listar(institucionId);
+    return this.cursosService.listar(institucionId, usuario);
   }
 
   @Get(':id')
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR, RolUsuario.ESTUDIANTE)
-  obtener(@InstitucionActual() institucionId: string, @Param('id') id: string) {
-    return this.cursosService.obtener(institucionId, id);
+  obtener(
+    @InstitucionActual() institucionId: string,
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.cursosService.obtener(institucionId, id, usuario);
   }
 
   @Patch(':id')
   @Roles(RolUsuario.COORDINADOR)
   actualizar(
     @InstitucionActual() institucionId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActualizarCursoDto,
   ) {
     return this.cursosService.actualizar(institucionId, id, dto);
@@ -49,7 +50,7 @@ export class CursosController {
 
   @Delete(':id')
   @Roles(RolUsuario.COORDINADOR)
-  eliminar(@InstitucionActual() institucionId: string, @Param('id') id: string) {
+  eliminar(@InstitucionActual() institucionId: string, @Param('id', ParseUUIDPipe) id: string) {
     return this.cursosService.eliminar(institucionId, id);
   }
 }

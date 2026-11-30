@@ -53,9 +53,7 @@ export class SuperadministradorService {
     private readonly cursoRepositorio: CursoRepositorio,
   ) {}
 
-  async crearInstitucionConCoordinador(
-    datos: DatosCrearInstitucionConCoordinador,
-  ): Promise<ResultadoCrearInstitucion> {
+  async crearInstitucionConCoordinador(datos: DatosCrearInstitucionConCoordinador): Promise<ResultadoCrearInstitucion> {
     const slugExistente = await this.institucionRepositorio.buscarPorSlug(datos.slug);
     if (slugExistente) {
       throw new ConflictException('Ya existe una institución con ese slug');
@@ -64,6 +62,12 @@ export class SuperadministradorService {
     const emailExistente = await this.usuarioRepositorio.buscarPorEmail(datos.emailCoordinador);
     if (emailExistente) {
       throw new ConflictException('Ya existe un usuario registrado con ese email');
+    }
+
+    // Se comprueba antes de crear la institución para no dejarla sin coordinador.
+    const documentoExistente = await this.usuarioRepositorio.buscarPorNumeroDocumento(datos.numeroDocumentoCoordinador);
+    if (documentoExistente) {
+      throw new ConflictException('Ya existe un usuario registrado con ese número de documento');
     }
 
     const institucion = await this.institucionRepositorio.crear({

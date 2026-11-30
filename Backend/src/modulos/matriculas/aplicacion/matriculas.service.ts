@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
 import { CursoRepositorio } from '../../cursos/dominio/curso.repositorio';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
@@ -32,7 +32,15 @@ export class MatriculasService {
     return this.matriculaRepositorio.crear({ institucionId, cursoId, estudianteId });
   }
 
-  listarPorCurso(institucionId: string, cursoId: string): Promise<Matricula[]> {
+  /** Con `profesorId`, sólo permite consultar los cursos que ese profesor dicta. */
+  async listarPorCurso(institucionId: string, cursoId: string, profesorId?: string): Promise<Matricula[]> {
+    const curso = await this.cursoRepositorio.buscarPorIdEnInstitucion(cursoId, institucionId);
+    if (!curso) {
+      throw new NotFoundException('Curso no encontrado');
+    }
+    if (profesorId && curso.profesorId !== profesorId) {
+      throw new ForbiddenException('No tienes permisos sobre este curso');
+    }
     return this.matriculaRepositorio.listarPorCurso(institucionId, cursoId);
   }
 

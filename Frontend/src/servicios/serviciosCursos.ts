@@ -4,7 +4,8 @@ import type { Curso } from '../tipos/tipos';
 export interface DatosCurso {
   nombre: string;
   descripcion?: string;
-  profesorId?: string;
+  /** `null` quita el profesor asignado. */
+  profesorId?: string | null;
 }
 
 export function crearCurso(datos: DatosCurso): Promise<Curso> {

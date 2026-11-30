@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -37,7 +37,7 @@ export class AsistenciaController {
   listarPorCurso(
     @InstitucionActual() institucionId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
-    @Param('cursoId') cursoId: string,
+    @Param('cursoId', ParseUUIDPipe) cursoId: string,
   ) {
     const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
     return this.asistenciaService.listarPorCurso(institucionId, cursoId, profesorId);

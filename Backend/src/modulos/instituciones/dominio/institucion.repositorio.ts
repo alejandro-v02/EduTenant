@@ -9,7 +9,10 @@ export abstract class InstitucionRepositorio {
   abstract actualizar(
     id: string,
     cambios: Partial<
-      Pick<Institucion, 'nombre' | 'plan' | 'activo' | 'direccion' | 'telefono' | 'email' | 'departamento' | 'municipio' | 'descripcion'>
+      Pick<
+        Institucion,
+        'nombre' | 'plan' | 'activo' | 'direccion' | 'telefono' | 'email' | 'departamento' | 'municipio' | 'descripcion'
+      >
     >,
   ): Promise<Institucion>;
 }

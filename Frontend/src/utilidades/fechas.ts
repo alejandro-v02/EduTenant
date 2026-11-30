@@ -43,6 +43,16 @@ export function formatearFechaLarga(iso: string): string {
   return `${fecha.dia} de ${NOMBRES_MES[fecha.mes - 1]} de ${fecha.anio}`;
 }
 
+/**
+ * Para fechas sin hora ('YYYY-MM-DD', o su ISO a medianoche UTC como las envía la API):
+ * muestra el mismo día en cualquier zona horaria.
+ */
+export function formatearFechaCorta(fechaIso: string): string {
+  const fecha = analizarISO(fechaIso.slice(0, 10));
+  if (!fecha) return 'Fecha no disponible';
+  return new Date(fecha.anio, fecha.mes - 1, fecha.dia).toLocaleDateString();
+}
+
 /** Fecha de hoy en horario local (no usar `new Date().toISOString()`, que es UTC y puede desfasarse un día). */
 export function hoyISO(): string {
   const hoy = new Date();

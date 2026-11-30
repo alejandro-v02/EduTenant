@@ -1,7 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
-import { aUsuarioPublico, UsuarioPublico } from '../dominio/usuario.entity';
+import { aUsuarioParaDocente, aUsuarioPublico, UsuarioPublico } from '../dominio/usuario.entity';
 import { UsuarioRepositorio } from '../dominio/usuario.repositorio';
 
 interface DatosNuevoUsuarioInstitucion {
@@ -28,7 +28,12 @@ export class UsuariosService {
     return profesores.map(aUsuarioPublico);
   }
 
-  async listarEstudiantes(institucionId: string): Promise<UsuarioPublico[]> {
+  /** Con `profesorId`, devuelve sólo sus estudiantes y sin datos personales. */
+  async listarEstudiantes(institucionId: string, profesorId?: string): Promise<UsuarioPublico[]> {
+    if (profesorId) {
+      const propios = await this.usuarioRepositorio.listarEstudiantesDeProfesor(institucionId, profesorId);
+      return propios.map(aUsuarioParaDocente);
+    }
     const estudiantes = await this.usuarioRepositorio.listarPorInstitucionYRol(institucionId, RolUsuario.ESTUDIANTE);
     return estudiantes.map(aUsuarioPublico);
   }

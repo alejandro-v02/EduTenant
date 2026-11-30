@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { TipoDocumento } from '../../../compartido/tipos/tipo-documento.enum';
 import { aUsuarioPublico, UsuarioPublico } from '../../usuarios/dominio/usuario.entity';
@@ -44,7 +44,8 @@ export class PerfilService {
 
     const claveValida = await bcrypt.compare(claveActual, usuario.passwordHash);
     if (!claveValida) {
-      throw new UnauthorizedException('La contraseña actual no es correcta');
+      // 400 y no 401: el cliente trata cualquier 401 como sesión expirada y la cierra.
+      throw new BadRequestException('La contraseña actual no es correcta');
     }
 
     const passwordHash = await bcrypt.hash(claveNueva, 10);

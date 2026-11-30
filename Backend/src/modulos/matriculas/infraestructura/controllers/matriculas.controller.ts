@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -23,8 +23,13 @@ export class MatriculasController {
 
   @Get('curso/:cursoId')
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR)
-  listarPorCurso(@InstitucionActual() institucionId: string, @Param('cursoId') cursoId: string) {
-    return this.matriculasService.listarPorCurso(institucionId, cursoId);
+  listarPorCurso(
+    @InstitucionActual() institucionId: string,
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('cursoId', ParseUUIDPipe) cursoId: string,
+  ) {
+    const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
+    return this.matriculasService.listarPorCurso(institucionId, cursoId, profesorId);
   }
 
   @Get('mias')
@@ -35,7 +40,7 @@ export class MatriculasController {
 
   @Delete(':id')
   @Roles(RolUsuario.COORDINADOR)
-  retirar(@InstitucionActual() institucionId: string, @Param('id') id: string) {
+  retirar(@InstitucionActual() institucionId: string, @Param('id', ParseUUIDPipe) id: string) {
     return this.matriculasService.retirar(institucionId, id);
   }
 }

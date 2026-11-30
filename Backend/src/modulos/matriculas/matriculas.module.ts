@@ -11,10 +11,7 @@ import { MatriculasController } from './infraestructura/controllers/matriculas.c
 @Module({
   imports: [TypeOrmModule.forFeature([MatriculaOrmEntity]), CursosModule, UsuariosModule],
   controllers: [MatriculasController],
-  providers: [
-    MatriculasService,
-    { provide: MatriculaRepositorio, useClass: MatriculasRepositorioTypeOrm },
-  ],
+  providers: [MatriculasService, { provide: MatriculaRepositorio, useClass: MatriculasRepositorioTypeOrm }],
   exports: [MatriculaRepositorio],
 })
 export class MatriculasModule {}

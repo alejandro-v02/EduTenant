@@ -23,10 +23,10 @@ export class MaterialesRepositorioTypeOrm implements MaterialRepositorio {
     return encontradas.map((entidad) => this.aDominio(entidad));
   }
 
-  async eliminar(id: string, institucionId: string): Promise<void> {
-    const entidad = await this.repositorio.findOne({ where: { id, institucionId } });
+  async eliminar(id: string, institucionId: string, cursoId: string): Promise<void> {
+    const entidad = await this.repositorio.findOne({ where: { id, institucionId, cursoId } });
     if (!entidad) {
-      throw new NotFoundException('Material no encontrado');
+      throw new NotFoundException('Material no encontrado en este curso');
     }
     await this.repositorio.remove(entidad);
   }

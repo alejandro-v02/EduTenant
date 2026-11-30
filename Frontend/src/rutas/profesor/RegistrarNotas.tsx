@@ -16,7 +16,7 @@ import { extraerMensajeError } from '../../servicios/clienteApi';
 import { listarMatriculasPorCurso } from '../../servicios/serviciosMatriculas';
 import { actualizarNota, crearNota, listarNotasPorCurso } from '../../servicios/serviciosNotas';
 import { listarEstudiantes } from '../../servicios/serviciosUsuarios';
-import { hoyISO } from '../../utilidades/fechas';
+import { formatearFechaCorta, hoyISO } from '../../utilidades/fechas';
 import { notificar } from '../../utilidades/notificaciones';
 import type { Nota } from '../../tipos/tipos';
 
@@ -99,7 +99,7 @@ export default function RegistrarNotas() {
     { encabezado: 'Estudiante', render: (n) => nombreEstudiante(n.estudianteId) },
     { encabezado: 'Valor', render: (n) => n.valor },
     { encabezado: 'Descripción', render: (n) => n.descripcion },
-    { encabezado: 'Fecha', render: (n) => new Date(n.fecha).toLocaleDateString() },
+    { encabezado: 'Fecha', render: (n) => formatearFechaCorta(n.fecha) },
     {
       encabezado: 'Acciones',
       render: (n) => (

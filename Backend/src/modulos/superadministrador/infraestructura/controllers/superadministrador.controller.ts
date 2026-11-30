@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../../compartido/guards/roles.guard';
@@ -27,7 +27,7 @@ export class SuperadministradorController {
   }
 
   @Get('instituciones/:id')
-  obtenerInstitucion(@Param('id') id: string) {
+  obtenerInstitucion(@Param('id', ParseUUIDPipe) id: string) {
     return this.superadministradorService.obtenerInstitucion(id);
   }
 }

@@ -10,7 +10,8 @@ export class ActualizarCursoDto {
   @IsString()
   descripcion?: string;
 
+  /** `null` quita el profesor asignado; si se omite, se conserva. */
   @IsOptional()
   @IsUUID()
-  profesorId?: string;
+  profesorId?: string | null;
 }

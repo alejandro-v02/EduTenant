@@ -9,10 +9,7 @@ import { InstitucionesController } from './infraestructura/controllers/instituci
 @Module({
   imports: [TypeOrmModule.forFeature([InstitucionOrmEntity])],
   controllers: [InstitucionesController],
-  providers: [
-    InstitucionesService,
-    { provide: InstitucionRepositorio, useClass: InstitucionesRepositorioTypeOrm },
-  ],
+  providers: [InstitucionesService, { provide: InstitucionRepositorio, useClass: InstitucionesRepositorioTypeOrm }],
   exports: [InstitucionRepositorio],
 })
 export class InstitucionesModule {}

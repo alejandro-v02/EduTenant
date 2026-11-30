@@ -21,10 +21,7 @@ import { AsistenciaController } from './infraestructura/controllers/asistencia.c
     NotificacionesModule,
   ],
   controllers: [AsistenciaController],
-  providers: [
-    AsistenciaService,
-    { provide: AsistenciaRepositorio, useClass: AsistenciaRepositorioTypeOrm },
-  ],
+  providers: [AsistenciaService, { provide: AsistenciaRepositorio, useClass: AsistenciaRepositorioTypeOrm }],
   exports: [AsistenciaRepositorio],
 })
 export class AsistenciaModule {}

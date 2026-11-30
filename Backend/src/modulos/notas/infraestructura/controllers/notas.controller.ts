@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -39,7 +39,7 @@ export class NotasController {
   actualizar(
     @InstitucionActual() institucionId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActualizarNotaDto,
   ) {
     return this.notasService.actualizar(institucionId, usuario.id, id, dto);
@@ -50,7 +50,7 @@ export class NotasController {
   listarPorCurso(
     @InstitucionActual() institucionId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
-    @Param('cursoId') cursoId: string,
+    @Param('cursoId', ParseUUIDPipe) cursoId: string,
   ) {
     const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
     return this.notasService.listarPorCurso(institucionId, cursoId, profesorId);

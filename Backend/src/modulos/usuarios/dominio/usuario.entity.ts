@@ -73,3 +73,17 @@ export function aUsuarioPublico(usuario: Usuario): UsuarioPublico {
     creadoEn: usuario.creadoEn,
   };
 }
+
+/** Vista para profesores: identifica y permite contactar al estudiante, sin sus datos personales. */
+export function aUsuarioParaDocente(usuario: Usuario): UsuarioPublico {
+  return {
+    ...aUsuarioPublico(usuario),
+    tipoDocumento: null,
+    numeroDocumento: null,
+    telefono: null,
+    direccion: null,
+    departamento: null,
+    municipio: null,
+    fechaNacimiento: null,
+  };
+}

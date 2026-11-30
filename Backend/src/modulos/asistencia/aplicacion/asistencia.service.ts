@@ -46,14 +46,20 @@ export class AsistenciaService {
       ? await this.asistenciaRepositorio.actualizarEstado(existente.id, institucionId, estado)
       : await this.asistenciaRepositorio.registrar({ institucionId, cursoId, estudianteId, fecha, estado });
 
-    if (estado === EstadoAsistencia.AUSENTE) {
+    // El profesor guarda la lista completa cada vez: sólo se avisa cuando el estudiante pasa a ausente.
+    if (estado === EstadoAsistencia.AUSENTE && existente?.estado !== EstadoAsistencia.AUSENTE) {
       await this.avisarInasistencia(institucionId, cursoId, estudianteId, fecha);
     }
 
     return registro;
   }
 
-  private async avisarInasistencia(institucionId: string, cursoId: string, estudianteId: string, fecha: Date): Promise<void> {
+  private async avisarInasistencia(
+    institucionId: string,
+    cursoId: string,
+    estudianteId: string,
+    fecha: Date,
+  ): Promise<void> {
     const [curso, estudiante] = await Promise.all([
       this.cursoRepositorio.buscarPorIdEnInstitucion(cursoId, institucionId),
       this.usuarioRepositorio.buscarPorId(estudianteId),
