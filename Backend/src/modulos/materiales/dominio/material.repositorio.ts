@@ -4,5 +4,5 @@ import { DatosCrearMaterial, Material } from './material.entity';
 export abstract class MaterialRepositorio {
   abstract crear(datos: DatosCrearMaterial): Promise<Material>;
   abstract listarPorCurso(institucionId: string, cursoId: string): Promise<Material[]>;
-  abstract eliminar(id: string, institucionId: string): Promise<void>;
+  abstract eliminar(id: string, institucionId: string, cursoId: string): Promise<void>;
 }

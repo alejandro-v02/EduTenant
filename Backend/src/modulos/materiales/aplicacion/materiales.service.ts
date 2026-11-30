@@ -96,7 +96,7 @@ export class MaterialesService {
 
   async eliminar(institucionId: string, profesorId: string, cursoId: string, id: string): Promise<void> {
     await this.validarCursoDelProfesor(institucionId, profesorId, cursoId);
-    return this.materialRepositorio.eliminar(id, institucionId);
+    return this.materialRepositorio.eliminar(id, institucionId, cursoId);
   }
 
   private async validarCursoDelProfesor(institucionId: string, profesorId: string, cursoId: string) {
