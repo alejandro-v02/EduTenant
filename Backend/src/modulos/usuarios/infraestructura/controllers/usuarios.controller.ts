@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -52,7 +63,7 @@ export class UsuariosController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async restablecerClave(
     @InstitucionActual() institucionId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RestablecerClaveDto,
   ): Promise<void> {
     await this.usuariosService.restablecerClave(institucionId, id, dto.claveNueva);

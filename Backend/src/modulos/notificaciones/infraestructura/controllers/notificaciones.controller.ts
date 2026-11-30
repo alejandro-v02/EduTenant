@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Patch, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Patch, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
@@ -23,7 +23,10 @@ export class NotificacionesController {
 
   @Patch(':id/leida')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async marcarLeida(@UsuarioActual() usuario: UsuarioAutenticado, @Param('id') id: string): Promise<void> {
+  async marcarLeida(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
     await this.notificacionesService.marcarLeida(id, usuario.id);
   }
 

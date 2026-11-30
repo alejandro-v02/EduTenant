@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -30,7 +30,7 @@ export class MaterialesController {
   listarPorCurso(
     @InstitucionActual() institucionId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
-    @Param('cursoId') cursoId: string,
+    @Param('cursoId', ParseUUIDPipe) cursoId: string,
   ) {
     return this.materialesService.listarPorCurso(institucionId, cursoId, {
       id: usuario.id,
@@ -44,8 +44,8 @@ export class MaterialesController {
   eliminar(
     @InstitucionActual() institucionId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
-    @Param('cursoId') cursoId: string,
-    @Param('id') id: string,
+    @Param('cursoId', ParseUUIDPipe) cursoId: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.materialesService.eliminar(institucionId, usuario.id, cursoId, id);
   }
