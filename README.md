@@ -57,5 +57,6 @@ La aplicación queda en `http://localhost:5173`.
 
 ## Documentación
 
+- [Hoja de ruta](ROADMAP.md): plan de trabajo por fases.
 - [Backend](Backend/README.md): aislamiento entre instituciones, roles y endpoints.
 - [Frontend](Frontend/README.md): desarrollo y validación.
