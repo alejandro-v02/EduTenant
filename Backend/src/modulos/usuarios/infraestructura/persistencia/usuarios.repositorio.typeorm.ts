@@ -1,12 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
 import { CursoOrmEntity } from '../../../cursos/infraestructura/persistencia/curso.orm-entity';
 import { MatriculaOrmEntity } from '../../../matriculas/infraestructura/persistencia/matricula.orm-entity';
 import { Usuario } from '../../dominio/usuario.entity';
 import { DatosActualizarPerfil, DatosCrearUsuario, UsuarioRepositorio } from '../../dominio/usuario.repositorio';
 import { UsuarioOrmEntity } from './usuario.orm-entity';
+
+const VIOLACION_UNICIDAD = '23505';
 
 @Injectable()
 export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
@@ -20,8 +22,7 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
       ...datos,
       fechaNacimiento: this.aFechaOrm(datos.fechaNacimiento),
     });
-    const guardada = await this.repositorio.save(entidad);
-    return this.aDominio(guardada);
+    return this.guardar(entidad);
   }
 
   async buscarPorEmail(email: string): Promise<Usuario | null> {
@@ -31,6 +32,11 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
 
   async buscarPorId(id: string): Promise<Usuario | null> {
     const encontrada = await this.repositorio.findOne({ where: { id } });
+    return encontrada ? this.aDominio(encontrada) : null;
+  }
+
+  async buscarPorNumeroDocumento(numeroDocumento: string): Promise<Usuario | null> {
+    const encontrada = await this.repositorio.findOne({ where: { numeroDocumento } });
     return encontrada ? this.aDominio(encontrada) : null;
   }
 
@@ -78,8 +84,7 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
       fechaNacimiento:
         cambios.fechaNacimiento !== undefined ? this.aFechaOrm(cambios.fechaNacimiento) : entidad.fechaNacimiento,
     });
-    const guardada = await this.repositorio.save(entidad);
-    return this.aDominio(guardada);
+    return this.guardar(entidad);
   }
 
   async actualizarPasswordHash(id: string, passwordHash: string): Promise<void> {
@@ -103,6 +108,25 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
 
   async limpiarTokenRecuperacion(usuarioId: string): Promise<void> {
     await this.repositorio.update({ id: usuarioId }, { tokenRecuperacion: null, tokenRecuperacionExpira: null });
+  }
+
+  /** Traduce las violaciones de unicidad de PostgreSQL a un 409 comprensible. */
+  private async guardar(entidad: UsuarioOrmEntity): Promise<Usuario> {
+    try {
+      return this.aDominio(await this.repositorio.save(entidad));
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        const { code, detail } = error.driverError as { code?: string; detail?: string };
+        if (code === VIOLACION_UNICIDAD) {
+          throw new ConflictException(
+            detail?.includes('numero_documento')
+              ? 'Ya existe un usuario registrado con ese número de documento'
+              : 'Ya existe un usuario registrado con esos datos',
+          );
+        }
+      }
+      throw error;
+    }
   }
 
   private aFechaOrm(fecha: Date | null | undefined): string | null {

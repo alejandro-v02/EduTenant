@@ -64,6 +64,12 @@ export class SuperadministradorService {
       throw new ConflictException('Ya existe un usuario registrado con ese email');
     }
 
+    // Se comprueba antes de crear la institución para no dejarla sin coordinador.
+    const documentoExistente = await this.usuarioRepositorio.buscarPorNumeroDocumento(datos.numeroDocumentoCoordinador);
+    if (documentoExistente) {
+      throw new ConflictException('Ya existe un usuario registrado con ese número de documento');
+    }
+
     const institucion = await this.institucionRepositorio.crear({
       nombre: datos.nombreInstitucion,
       slug: datos.slug,

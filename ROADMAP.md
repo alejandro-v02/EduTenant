@@ -52,7 +52,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 14. `fix: allow unassigning a course teacher`
 - [x] 15. `fix: allow clearing a course description`
 - [x] 16. `fix: validate uuid route parameters`
-- [ ] 17. `fix: return conflict on duplicate document number`
+- [x] 17. `fix: return conflict on duplicate document number`
 - [ ] 18. `fix: log email errors returned by the provider`
 - [ ] 19. `fix: normalize email addresses`
 

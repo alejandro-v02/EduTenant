@@ -35,6 +35,7 @@ export abstract class UsuarioRepositorio {
   abstract crear(datos: DatosCrearUsuario): Promise<Usuario>;
   abstract buscarPorEmail(email: string): Promise<Usuario | null>;
   abstract buscarPorId(id: string): Promise<Usuario | null>;
+  abstract buscarPorNumeroDocumento(numeroDocumento: string): Promise<Usuario | null>;
   abstract buscarPorIdEnInstitucion(id: string, institucionId: string): Promise<Usuario | null>;
   abstract listarPorInstitucionYRol(institucionId: string, rol: RolUsuario): Promise<Usuario[]>;
   /** Estudiantes matriculados en al menos un curso que dicta el profesor. */
