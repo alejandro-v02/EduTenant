@@ -47,7 +47,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 9. `fix: notify absence only when status changes`
 - [x] 10. `fix: verify material belongs to course before deleting`
 - [x] 11. `fix: limit enrollment listing to the course teacher`
-- [ ] 12. `fix: limit student data visible to teachers`
+- [x] 12. `fix: limit student data visible to teachers`
 - [ ] 13. `fix: restrict course access by role`
 - [ ] 14. `fix: allow unassigning a course teacher`
 - [ ] 15. `fix: allow clearing a course description`

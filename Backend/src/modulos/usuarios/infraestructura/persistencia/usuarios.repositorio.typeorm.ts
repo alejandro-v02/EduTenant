@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
+import { CursoOrmEntity } from '../../../cursos/infraestructura/persistencia/curso.orm-entity';
+import { MatriculaOrmEntity } from '../../../matriculas/infraestructura/persistencia/matricula.orm-entity';
 import { Usuario } from '../../dominio/usuario.entity';
 import { DatosActualizarPerfil, DatosCrearUsuario, UsuarioRepositorio } from '../../dominio/usuario.repositorio';
 import { UsuarioOrmEntity } from './usuario.orm-entity';
@@ -39,6 +41,30 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
 
   async listarPorInstitucionYRol(institucionId: string, rol: RolUsuario): Promise<Usuario[]> {
     const encontradas = await this.repositorio.find({ where: { institucionId, rol } });
+    return encontradas.map((entidad) => this.aDominio(entidad));
+  }
+
+  async listarEstudiantesDeProfesor(institucionId: string, profesorId: string): Promise<Usuario[]> {
+    const encontradas = await this.repositorio
+      .createQueryBuilder('usuario')
+      .where('usuario.institucionId = :institucionId AND usuario.rol = :rol', {
+        institucionId,
+        rol: RolUsuario.ESTUDIANTE,
+      })
+      .andWhere((consulta) => {
+        const matriculados = consulta
+          .subQuery()
+          .select('matricula.estudianteId')
+          .from(MatriculaOrmEntity, 'matricula')
+          .innerJoin(CursoOrmEntity, 'curso', 'curso.id = matricula.cursoId')
+          .where('matricula.institucionId = :institucionId')
+          .andWhere('curso.institucionId = :institucionId')
+          .andWhere('curso.profesorId = :profesorId')
+          .getQuery();
+        return `usuario.id IN ${matriculados}`;
+      })
+      .setParameter('profesorId', profesorId)
+      .getMany();
     return encontradas.map((entidad) => this.aDominio(entidad));
   }
 

@@ -1,10 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
+import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
 import { InstitucionGuard } from '../../../../compartido/guards/institucion.guard';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../../compartido/guards/roles.guard';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
+import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
 import { UsuariosService } from '../../aplicacion/usuarios.service';
 import { CrearEstudianteDto } from '../dto/crear-estudiante.dto';
 import { CrearProfesorDto } from '../dto/crear-profesor.dto';
@@ -40,8 +42,9 @@ export class UsuariosController {
 
   @Get('estudiantes')
   @Roles(RolUsuario.COORDINADOR, RolUsuario.PROFESOR)
-  listarEstudiantes(@InstitucionActual() institucionId: string) {
-    return this.usuariosService.listarEstudiantes(institucionId);
+  listarEstudiantes(@InstitucionActual() institucionId: string, @UsuarioActual() usuario: UsuarioAutenticado) {
+    const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
+    return this.usuariosService.listarEstudiantes(institucionId, profesorId);
   }
 
   @Patch(':id/clave')
