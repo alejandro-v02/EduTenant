@@ -46,7 +46,8 @@ export class AsistenciaService {
       ? await this.asistenciaRepositorio.actualizarEstado(existente.id, institucionId, estado)
       : await this.asistenciaRepositorio.registrar({ institucionId, cursoId, estudianteId, fecha, estado });
 
-    if (estado === EstadoAsistencia.AUSENTE) {
+    // El profesor guarda la lista completa cada vez: sólo se avisa cuando el estudiante pasa a ausente.
+    if (estado === EstadoAsistencia.AUSENTE && existente?.estado !== EstadoAsistencia.AUSENTE) {
       await this.avisarInasistencia(institucionId, cursoId, estudianteId, fecha);
     }
 

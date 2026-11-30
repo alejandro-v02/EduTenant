@@ -44,7 +44,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 
 - [x] 7. `fix: keep session when current password is wrong`
 - [x] 8. `fix: show date-only values without timezone shift`
-- [ ] 9. `fix: notify absence only when status changes`
+- [x] 9. `fix: notify absence only when status changes`
 - [ ] 10. `fix: verify material belongs to course before deleting`
 - [ ] 11. `fix: limit enrollment listing to the course teacher`
 - [ ] 12. `fix: limit student data visible to teachers`
