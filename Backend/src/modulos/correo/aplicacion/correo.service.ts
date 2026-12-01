@@ -82,11 +82,19 @@ export class CorreoService {
       return;
     }
 
+    // Un correo fallido nunca debe tumbar la operación (asistencia/nota/material) que lo originó.
     try {
-      await this.resend.emails.send({ from: this.remitente, to: destinatario, subject, html });
+      // El SDK de Resend no lanza cuando la API rechaza el envío: informa el fallo en `error`.
+      const { error } = await this.resend.emails.send({ from: this.remitente, to: destinatario, subject, html });
+      if (error) {
+        this.registrarFallo(subject, destinatario, error.message);
+      }
     } catch (error) {
-      // Un correo fallido nunca debe tumbar la operación (asistencia/nota/material) que lo originó.
-      this.logger.error(`No se pudo enviar "${subject}" a ${destinatario}: ${(error as Error).message}`);
+      this.registrarFallo(subject, destinatario, (error as Error).message);
     }
+  }
+
+  private registrarFallo(subject: string, destinatario: string, motivo: string): void {
+    this.logger.error(`No se pudo enviar "${subject}" a ${destinatario}: ${motivo}`);
   }
 }
