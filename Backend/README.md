@@ -74,6 +74,15 @@ src/
 └── main.ts
 ```
 
+## Pruebas
+
+```bash
+npm test            # pruebas unitarias
+npm run test:cov    # con reporte de cobertura
+```
+
+Las pruebas viven junto al código (`*.spec.ts`) y no necesitan base de datos. Los datos de ejemplo compartidos están en `src/pruebas/`.
+
 ## Migraciones
 
 En desarrollo, `synchronize: true` crea el esquema automáticamente. Para producción, usar migraciones:

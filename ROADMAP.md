@@ -58,7 +58,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 
 ## Fase 2: Pruebas e integración continua
 
-- [ ] 20. `test: configure backend jest`
+- [x] 20. `test: configure backend jest`
 - [ ] 21. `test: cover authentication service`
 - [ ] 22. `test: cover role and institution guards`
 - [ ] 23. `test: cover course permissions`
