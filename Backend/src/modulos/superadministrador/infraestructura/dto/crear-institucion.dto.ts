@@ -1,5 +1,6 @@
 import { IsDateString, IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
 import { TipoDocumento } from '../../../../compartido/tipos/tipo-documento.enum';
+import { NormalizarEmail } from '../../../../compartido/decoradores/normalizar-email.decorator';
 
 export class CrearInstitucionDto {
   // --- Datos de la institución ---
@@ -23,6 +24,7 @@ export class CrearInstitucionDto {
   @MinLength(7)
   telefonoInstitucion: string;
 
+  @NormalizarEmail()
   @IsEmail()
   emailInstitucion: string;
 
@@ -74,6 +76,7 @@ export class CrearInstitucionDto {
   @IsDateString()
   fechaNacimientoCoordinador?: string;
 
+  @NormalizarEmail()
   @IsEmail()
   emailCoordinador: string;
 

@@ -54,7 +54,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 16. `fix: validate uuid route parameters`
 - [x] 17. `fix: return conflict on duplicate document number`
 - [x] 18. `fix: log email errors returned by the provider`
-- [ ] 19. `fix: normalize email addresses`
+- [x] 19. `fix: normalize email addresses`
 
 ## Fase 2: Pruebas e integración continua
 

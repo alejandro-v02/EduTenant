@@ -1,7 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { QueryFailedError, Raw, Repository } from 'typeorm';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
+import { normalizarEmail } from '../../../../compartido/utilidades/email';
 import { CursoOrmEntity } from '../../../cursos/infraestructura/persistencia/curso.orm-entity';
 import { MatriculaOrmEntity } from '../../../matriculas/infraestructura/persistencia/matricula.orm-entity';
 import { Usuario } from '../../dominio/usuario.entity';
@@ -20,13 +21,17 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
   async crear(datos: DatosCrearUsuario): Promise<Usuario> {
     const entidad = this.repositorio.create({
       ...datos,
+      email: normalizarEmail(datos.email),
       fechaNacimiento: this.aFechaOrm(datos.fechaNacimiento),
     });
     return this.guardar(entidad);
   }
 
   async buscarPorEmail(email: string): Promise<Usuario | null> {
-    const encontrada = await this.repositorio.findOne({ where: { email } });
+    // La comparación ignora mayúsculas también para las cuentas guardadas antes de normalizar.
+    const encontrada = await this.repositorio.findOne({
+      where: { email: Raw((columna) => `LOWER(${columna}) = :email`, { email: normalizarEmail(email) }) },
+    });
     return encontrada ? this.aDominio(encontrada) : null;
   }
 
