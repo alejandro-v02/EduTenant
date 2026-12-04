@@ -67,7 +67,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 26. `test: cover material permissions`
 - [x] 27. `test: add end-to-end tenant isolation tests`
 - [x] 28. `test: cover frontend text and user formatting`
-- [ ] 29. `test: set up frontend component tests`
+- [x] 29. `test: set up frontend component tests`
 - [ ] 30. `test: cover session and api error handling`
 - [ ] 31. `ci: run lint, tests and build on pull requests`
 
