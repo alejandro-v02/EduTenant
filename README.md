@@ -55,6 +55,13 @@ npm run dev
 
 La aplicación queda en `http://localhost:5173`.
 
+## Integración continua
+
+Cada pull request y cada cambio en `main` ejecuta en GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
+- **Backend:** formato, lint, tipos, compilación, pruebas unitarias y pruebas de extremo a extremo (con PostgreSQL).
+- **Frontend:** lint, pruebas y compilación.
+
 ## Documentación
 
 - [Hoja de ruta](ROADMAP.md): plan de trabajo por fases.

@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: edutenant
+          POSTGRES_PASSWORD: edutenant
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U edutenant"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PUERTO: 5432
+      DB_USUARIO: edutenant
+      DB_CLAVE: edutenant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - run: npm ci
+      - name: Formato
+        run: npx prettier --check "src/**/*.ts" "test/**/*.ts"
+      - name: Lint
+        run: npx eslint "src/**/*.ts" "test/**/*.ts"
+      - name: Tipos
+        run: npx tsc -p tsconfig.json --noEmit
+      - name: Compilación
+        run: npm run build
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Pruebas de extremo a extremo
+        run: npm run test:e2e
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Pruebas
+        run: npm test
+      - name: Compilación
+        run: npm run build
