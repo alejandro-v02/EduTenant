@@ -1,5 +1,6 @@
 import { RolUsuario } from '../compartido/tipos/rol.enum';
 import { TipoDocumento } from '../compartido/tipos/tipo-documento.enum';
+import { Curso } from '../modulos/cursos/dominio/curso.entity';
 import { Usuario } from '../modulos/usuarios/dominio/usuario.entity';
 
 /** Datos que un profesor o estudiante debe tener para que su perfil esté completo. */
@@ -25,4 +26,9 @@ export function crearUsuario(cambios: Partial<Usuario> = {}): Usuario {
     RolUsuario.ESTUDIANTE,
   );
   return Object.assign(usuario, cambios);
+}
+
+/** Curso de ejemplo de `institucion-1`, dictado por `profesor-1`. */
+export function crearCurso(cambios: Partial<Curso> = {}): Curso {
+  return Object.assign(new Curso('curso-1', 'institucion-1', 'Matemáticas', null, 'profesor-1'), cambios);
 }

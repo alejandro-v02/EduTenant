@@ -61,7 +61,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 20. `test: configure backend jest`
 - [x] 21. `test: cover authentication service`
 - [x] 22. `test: cover role and institution guards`
-- [ ] 23. `test: cover course permissions`
+- [x] 23. `test: cover course permissions`
 - [ ] 24. `test: cover attendance rules`
 - [ ] 25. `test: cover grade rules`
 - [ ] 26. `test: cover material permissions`
