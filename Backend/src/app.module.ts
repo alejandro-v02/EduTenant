@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import configuracion from './config/configuracion';
+import { validarEntorno } from './config/validar-entorno';
 import { AutenticacionModule } from './modulos/autenticacion/autenticacion.module';
 import { SuperadministradorModule } from './modulos/superadministrador/superadministrador.module';
 import { InstitucionesModule } from './modulos/instituciones/instituciones.module';
@@ -19,6 +20,7 @@ import { NotificacionesModule } from './modulos/notificaciones/notificaciones.mo
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuracion],
+      validate: validarEntorno,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
