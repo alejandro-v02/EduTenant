@@ -83,6 +83,15 @@ npm run test:cov    # con reporte de cobertura
 
 Las pruebas viven junto al código (`*.spec.ts`) y no necesitan base de datos. Los datos de ejemplo compartidos están en `src/pruebas/`.
 
+### Pruebas de extremo a extremo
+
+```bash
+docker compose up -d     # PostgreSQL
+npm run test:e2e
+```
+
+Arrancan la aplicación completa y comprueban, por HTTP, que una institución no puede ver ni modificar los datos de otra (`test/`). Usan una base de datos propia, `edutenant_e2e`, que se **borra y se crea de nuevo en cada ejecución**; el nombre debe terminar en `_e2e` para que sea imposible tocar la base de desarrollo. Se puede cambiar con `E2E_DB_NOMBRE`. La conexión (`DB_HOST`, `DB_PUERTO`, `DB_USUARIO`, `DB_CLAVE`) sale del `.env`.
+
 ## Migraciones
 
 En desarrollo, `synchronize: true` crea el esquema automáticamente. Para producción, usar migraciones:
