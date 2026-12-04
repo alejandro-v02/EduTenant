@@ -62,7 +62,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 21. `test: cover authentication service`
 - [x] 22. `test: cover role and institution guards`
 - [x] 23. `test: cover course permissions`
-- [ ] 24. `test: cover attendance rules`
+- [x] 24. `test: cover attendance rules`
 - [ ] 25. `test: cover grade rules`
 - [ ] 26. `test: cover material permissions`
 - [ ] 27. `test: add end-to-end tenant isolation tests`
