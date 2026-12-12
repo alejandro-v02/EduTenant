@@ -55,6 +55,52 @@ describe('configurarApp', () => {
     await http().get('/prueba').expect(404);
   });
 
+  describe('cabeceras de seguridad', () => {
+    it('envía las cabeceras de protección estándar', async () => {
+      const { headers } = await http().get('/api/prueba').expect(200);
+
+      expect(headers['x-content-type-options']).toBe('nosniff');
+      expect(headers['x-frame-options']).toBe('SAMEORIGIN');
+      expect(headers['strict-transport-security']).toMatch(/max-age=\d+/);
+      expect(headers['referrer-policy']).toBe('no-referrer');
+      expect(headers['content-security-policy']).toContain("default-src 'self'");
+      expect(headers['cross-origin-opener-policy']).toBe('same-origin');
+    });
+
+    it('no revela el framework del servidor', async () => {
+      const { headers } = await http().get('/api/prueba');
+
+      expect(headers['x-powered-by']).toBeUndefined();
+    });
+
+    it('prohíbe guardar las respuestas en caché', async () => {
+      const { headers } = await http().get('/api/prueba');
+
+      expect(headers['cache-control']).toBe('no-store');
+    });
+
+    it('también las aplica a las respuestas de error', async () => {
+      const noEncontrada = await http().get('/api/no-existe').expect(404);
+      const invalida = await http().post('/api/prueba').send({ texto: 42 }).expect(400);
+
+      for (const { headers } of [noEncontrada, invalida]) {
+        expect(headers['x-content-type-options']).toBe('nosniff');
+        expect(headers['cache-control']).toBe('no-store');
+        expect(headers['x-powered-by']).toBeUndefined();
+      }
+    });
+
+    it('las mantiene junto con CORS en la consulta previa del navegador', async () => {
+      const { headers } = await http()
+        .options('/api/prueba')
+        .set('Origin', FRONTEND)
+        .set('Access-Control-Request-Method', 'GET');
+
+      expect(headers['x-content-type-options']).toBe('nosniff');
+      expect(headers['access-control-allow-origin']).toBe(FRONTEND);
+    });
+  });
+
   describe('CORS', () => {
     it.each([FRONTEND, OTRO_AUTORIZADO])('autoriza al origen configurado %s', async (origen) => {
       const respuesta = await http().get('/api/prueba').set('Origin', origen).expect(200);
