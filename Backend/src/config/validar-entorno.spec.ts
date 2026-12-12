@@ -159,6 +159,24 @@ describe('validarEntorno', () => {
     expect(mensaje?.match(/PUERTO: /g)).toHaveLength(1);
   });
 
+  describe('CORS_ORIGENES', () => {
+    it.each([
+      'https://skolar.ejemplo.com',
+      'http://localhost:4173',
+      'https://a.ejemplo.com, http://localhost:4173',
+      '',
+    ])('acepta "%s"', (valor) => {
+      expect(errorDe({ CORS_ORIGENES: valor })).toBeNull();
+    });
+
+    it.each(['skolar.ejemplo.com', '*', 'https://a.ejemplo.com/ruta', 'https://a.ejemplo.com,', 'ftp://a.ejemplo.com'])(
+      'rechaza "%s"',
+      (valor) => {
+        expect(errorDe({ CORS_ORIGENES: valor })).toContain('CORS_ORIGENES: debe listar orígenes completos');
+      },
+    );
+  });
+
   it('informa todos los problemas a la vez, no sólo el primero', () => {
     const mensaje = errorDe({ PUERTO: 'abc', DB_PUERTO: '0', FRONTEND_URL: 'localhost' });
 

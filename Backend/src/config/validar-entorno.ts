@@ -104,6 +104,13 @@ class VariablesDeEntorno {
     { message: 'debe ser una dirección completa que empiece por http:// o https://' },
   )
   FRONTEND_URL?: string;
+
+  @vacioEsNoDefinido()
+  @IsOptional()
+  @Matches(/^https?:\/\/[^\s,/]+(\s*,\s*https?:\/\/[^\s,/]+)*$/, {
+    message: 'debe listar orígenes completos separados por comas, sin ruta (ej. https://skolar.ejemplo.com)',
+  })
+  CORS_ORIGENES?: string;
 }
 
 /**

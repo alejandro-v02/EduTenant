@@ -24,6 +24,8 @@ npm run start:dev
 
 `JWT_SECRETO` es obligatorio y debe tener al menos 32 caracteres; el archivo `.env.example` explica cómo generar uno. Si falta, la aplicación no arranca y lista qué variables corregir. Con `NODE_ENV=production` tampoco acepta el valor de ejemplo.
 
+Desde un navegador, sólo puede llamar a la API el origen de `FRONTEND_URL`; para autorizar otros (por ejemplo, un sitio de pruebas) se listan en `CORS_ORIGENES`, separados por comas.
+
 La API queda expuesta bajo el prefijo `/api` (ej. `http://localhost:3000/api/autenticacion/login`).
 
 ### Superadministrador inicial

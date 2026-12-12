@@ -1,3 +1,16 @@
+/**
+ * Orígenes del navegador autorizados a llamar a la API: el del frontend (FRONTEND_URL) más los
+ * que se listen, separados por comas, en CORS_ORIGENES.
+ */
+export function origenesPermitidos(entorno: NodeJS.ProcessEnv = process.env): string[] {
+  const frontend = new URL(entorno.FRONTEND_URL ?? 'http://localhost:5173').origin;
+  const adicionales = (entorno.CORS_ORIGENES ?? '')
+    .split(',')
+    .map((origen) => origen.trim())
+    .filter(Boolean);
+  return [...new Set([frontend, ...adicionales])];
+}
+
 export default () => ({
   puerto: parseInt(process.env.PUERTO ?? '3000', 10),
   baseDeDatos: {
@@ -15,6 +28,9 @@ export default () => ({
   superadmin: {
     email: process.env.SUPERADMIN_EMAIL,
     clave: process.env.SUPERADMIN_CLAVE,
+  },
+  cors: {
+    origenes: origenesPermitidos(),
   },
   correo: {
     apiKey: process.env.RESEND_API_KEY,

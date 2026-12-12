@@ -75,7 +75,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 
 - [x] 32. `feat: validate environment variables at startup`
 - [x] 33. `fix: require an explicit jwt secret`
-- [ ] 34. `feat: restrict cors to the frontend origin`
+- [x] 34. `feat: restrict cors to the frontend origin`
 - [ ] 35. `feat: add security headers`
 - [ ] 36. `feat: rate limit login and password recovery`
 - [ ] 37. `fix: escape user content in email templates`
