@@ -50,6 +50,10 @@ jobs:
         run: npx tsc -p tsconfig.json --noEmit
       - name: Compilación
         run: npm run build
+      - name: Migraciones (aplican y coinciden con las entidades)
+        run: |
+          npm run migration:run
+          npm run migration:check
       - name: Pruebas unitarias
         run: npm test
       - name: Pruebas de extremo a extremo

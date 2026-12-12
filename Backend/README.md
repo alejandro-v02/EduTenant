@@ -100,11 +100,16 @@ Arrancan la aplicación completa y comprueban, por HTTP, que una institución no
 
 ## Migraciones
 
-En desarrollo, `synchronize: true` crea el esquema automáticamente. Para producción, usar migraciones:
+El esquema de la base de datos está versionado en `src/migraciones/`. La migración `EsquemaInicial` crea todas las tablas y es equivalente al esquema que genera la aplicación a partir de las entidades.
 
 ```bash
-npm run migration:generate -- src/migraciones/NombreMigracion
-npm run migration:run
+npm run migration:run                       # aplica las migraciones pendientes
+npm run migration:revert                    # deshace la última
+npm run migration:check                     # falla si las entidades cambiaron y falta una migración
+npm run migration:generate -- src/migraciones/NombreMigracion   # crea una nueva a partir de los cambios
+npm run migration:run:prod                  # aplica las migraciones desde el código compilado (dist/)
 ```
 
-Y cambiar `synchronize: false` en `src/app.module.ts`.
+Cuando cambies una entidad (`*.orm-entity.ts`), genera la migración correspondiente y súbela junto con el cambio. La integración continua aplica las migraciones sobre una base vacía y ejecuta `migration:check`, así que un cambio de entidad sin migración no pasa.
+
+> Por ahora la aplicación sigue sincronizando el esquema automáticamente al arrancar (`synchronize: true` en `src/app.module.ts`); eso se desactiva en el siguiente cambio, y entonces las migraciones serán la única forma de crear las tablas.

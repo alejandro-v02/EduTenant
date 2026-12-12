@@ -79,7 +79,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 35. `feat: add security headers`
 - [x] 36. `feat: rate limit login and password recovery`
 - [x] 37. `fix: escape user content in email templates`
-- [ ] 38. `chore: add initial database migration`
+- [x] 38. `chore: add initial database migration`
 - [ ] 39. `chore: disable automatic schema synchronization`
 - [ ] 40. `feat: add foreign keys between tables`
 - [ ] 41. `fix: create institution and coordinator in one transaction`

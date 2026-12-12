@@ -16,6 +16,8 @@
     "migration:generate": "npm run typeorm -- migration:generate -d src/config/typeorm.config.ts",
     "migration:run": "npm run typeorm -- migration:run -d src/config/typeorm.config.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d src/config/typeorm.config.ts",
+    "migration:check": "npm run typeorm -- migration:generate -d src/config/typeorm.config.ts src/migraciones/Comprobacion --check",
+    "migration:run:prod": "typeorm migration:run -d dist/config/typeorm.config.js",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
