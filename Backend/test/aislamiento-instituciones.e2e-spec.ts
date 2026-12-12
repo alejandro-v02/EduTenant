@@ -138,6 +138,7 @@ describe('Aislamiento entre instituciones (e2e)', () => {
     process.env.SUPERADMIN_CLAVE = SUPERADMIN.clave;
     process.env.JWT_SECRETO = process.env.JWT_SECRETO ?? 'secreto-para-pruebas-e2e-no-usar-en-produccion';
     process.env.RESEND_API_KEY = ''; // nunca se envían correos reales
+    process.env.LIMITE_LOGIN = '100000'; // la prueba inicia sesión decenas de veces desde un mismo cliente
 
     // Se importa después de fijar el entorno: la configuración se lee al cargar el módulo.
     const { AppModule } = await import('../src/app.module');

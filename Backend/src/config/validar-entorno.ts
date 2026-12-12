@@ -27,6 +27,7 @@ const LARGO_MINIMO_SECRETO_JWT = 32;
 const SECRETOS_DE_EJEMPLO = ['cambia-este-secreto-en-produccion', 'secreto-inseguro-cambiar'];
 
 const PUERTO = { message: 'debe ser un puerto válido (entero entre 1 y 65535)' };
+const LIMITE = { message: 'debe ser un número entero de intentos por minuto (1 o más)' };
 const TEXTO = { message: 'no puede estar vacía' };
 
 /** Variables de entorno que lee la aplicación. Todas son opcionales: tienen valor por defecto. */
@@ -104,6 +105,20 @@ class VariablesDeEntorno {
     { message: 'debe ser una dirección completa que empiece por http:// o https://' },
   )
   FRONTEND_URL?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt(LIMITE)
+  @Min(1, LIMITE)
+  @Max(100000, LIMITE)
+  LIMITE_LOGIN?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt(LIMITE)
+  @Min(1, LIMITE)
+  @Max(100000, LIMITE)
+  LIMITE_RECUPERACION?: number;
 
   @vacioEsNoDefinido()
   @IsOptional()

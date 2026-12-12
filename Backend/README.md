@@ -26,6 +26,8 @@ npm run start:dev
 
 Desde un navegador, sólo puede llamar a la API el origen de `FRONTEND_URL`; para autorizar otros (por ejemplo, un sitio de pruebas) se listan en `CORS_ORIGENES`, separados por comas.
 
+El inicio de sesión (`LIMITE_LOGIN`, 10 por minuto) y la recuperación de contraseña (`LIMITE_RECUPERACION`, 5 por minuto) limitan los intentos por cliente y responden `429` con la cabecera `Retry-After`. El cliente se identifica por su IP: detrás de un proxy inverso hay que configurar `trust proxy`, o todos los usuarios compartirían el mismo contador (se explicará en la guía de despliegue).
+
 La API queda expuesta bajo el prefijo `/api` (ej. `http://localhost:3000/api/autenticacion/login`).
 
 ### Superadministrador inicial

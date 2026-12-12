@@ -159,6 +159,16 @@ describe('validarEntorno', () => {
     expect(mensaje?.match(/PUERTO: /g)).toHaveLength(1);
   });
 
+  describe.each(['LIMITE_LOGIN', 'LIMITE_RECUPERACION'])('%s', (variable) => {
+    it.each(['1', '10', '100000'])('acepta %s', (valor) => {
+      expect(errorDe({ [variable]: valor })).toBeNull();
+    });
+
+    it.each(['0', '-3', '2.5', 'muchos', '100001', ''])('rechaza "%s"', (valor) => {
+      expect(errorDe({ [variable]: valor })).toContain(`${variable}: debe ser un número entero de intentos`);
+    });
+  });
+
   describe('CORS_ORIGENES', () => {
     it.each([
       'https://skolar.ejemplo.com',

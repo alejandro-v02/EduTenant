@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { LimitadorModule } from '../../compartido/limitador/limitador.module';
 import { CorreoModule } from '../correo/correo.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionService } from './aplicacion/autenticacion.service';
@@ -12,6 +13,7 @@ import { JwtStrategy } from './infraestructura/estrategias/jwt.strategy';
   imports: [
     UsuariosModule,
     CorreoModule,
+    LimitadorModule,
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

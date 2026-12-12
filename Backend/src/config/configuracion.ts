@@ -29,6 +29,12 @@ export default () => ({
     email: process.env.SUPERADMIN_EMAIL,
     clave: process.env.SUPERADMIN_CLAVE,
   },
+  limites: {
+    // Intentos permitidos por cliente en cada ventana de tiempo.
+    ventanaMs: 60_000,
+    login: parseInt(process.env.LIMITE_LOGIN ?? '10', 10),
+    recuperacion: parseInt(process.env.LIMITE_RECUPERACION ?? '5', 10),
+  },
   cors: {
     origenes: origenesPermitidos(),
   },
