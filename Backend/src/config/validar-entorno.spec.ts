@@ -4,17 +4,21 @@ import { join } from 'path';
 import { validarEntorno } from './validar-entorno';
 
 /** Mensaje de error que produce la validación, o `null` si el entorno es válido. */
-function errorDe(entorno: Record<string, unknown>): string | null {
+function errorDe(entorno: Record<string, unknown>, incluirBase = true): string | null {
   try {
-    validarEntorno(entorno);
+    validarEntorno(incluirBase ? { ...BASE, ...entorno } : entorno);
     return null;
   } catch (error) {
     return (error as Error).message;
   }
 }
 
+/** Entorno mínimo válido: lo único obligatorio es el secreto de JWT. */
+const SECRETO = 'un-secreto-largo-de-mas-de-32-caracteres';
+const BASE = { JWT_SECRETO: SECRETO };
+
 describe('validarEntorno', () => {
-  it('acepta un entorno vacío, porque todo tiene valor por defecto', () => {
+  it('acepta el entorno mínimo: todo lo demás tiene valor por defecto', () => {
     expect(errorDe({})).toBeNull();
   });
 
@@ -25,10 +29,10 @@ describe('validarEntorno', () => {
   });
 
   it('devuelve la configuración sin transformarla ni quitarle variables ajenas', () => {
-    const entorno = { PUERTO: '3000', PATH: '/usr/bin', OTRA: 'valor' };
+    const entorno = { ...BASE, PUERTO: '3000', PATH: '/usr/bin', OTRA: 'valor' };
 
     expect(validarEntorno(entorno)).toBe(entorno);
-    expect(entorno).toEqual({ PUERTO: '3000', PATH: '/usr/bin', OTRA: 'valor' });
+    expect(entorno).toEqual({ ...BASE, PUERTO: '3000', PATH: '/usr/bin', OTRA: 'valor' });
   });
 
   describe.each(['PUERTO', 'DB_PUERTO'])('%s', (variable) => {
@@ -42,12 +46,50 @@ describe('validarEntorno', () => {
   });
 
   describe('variables de texto con valor por defecto', () => {
-    it.each(['DB_HOST', 'DB_USUARIO', 'DB_CLAVE', 'DB_NOMBRE', 'JWT_SECRETO', 'EMAIL_REMITENTE'])(
+    it.each(['DB_HOST', 'DB_USUARIO', 'DB_CLAVE', 'DB_NOMBRE', 'EMAIL_REMITENTE'])(
       'rechaza que %s esté vacía, porque anularía el valor por defecto',
       (variable) => {
         expect(errorDe({ [variable]: '' })).toContain(`${variable}: no puede estar vacía`);
       },
     );
+  });
+
+  describe('JWT_SECRETO', () => {
+    it('es obligatorio', () => {
+      expect(errorDe({}, false)).toContain('JWT_SECRETO: es obligatorio');
+      expect(errorDe({ JWT_SECRETO: undefined })).toContain('JWT_SECRETO: ');
+    });
+
+    it('no puede estar vacío', () => {
+      expect(errorDe({ JWT_SECRETO: '' })).toContain('JWT_SECRETO: debe tener al menos 32 caracteres');
+    });
+
+    it('rechaza un secreto corto, fácil de adivinar', () => {
+      expect(errorDe({ JWT_SECRETO: 'x'.repeat(31) })).toContain('JWT_SECRETO: debe tener al menos 32 caracteres');
+    });
+
+    it('acepta un secreto de 32 caracteres o más', () => {
+      expect(errorDe({ JWT_SECRETO: 'x'.repeat(32) })).toBeNull();
+      expect(errorDe({ JWT_SECRETO: 'x'.repeat(96) })).toBeNull();
+    });
+
+    it.each(['cambia-este-secreto-en-produccion', 'secreto-inseguro-cambiar'])(
+      'rechaza en producción el valor de ejemplo "%s"',
+      (secreto) => {
+        expect(errorDe({ JWT_SECRETO: secreto, NODE_ENV: 'production' })).toContain(
+          'JWT_SECRETO: es el valor de ejemplo',
+        );
+      },
+    );
+
+    it('permite el valor de ejemplo fuera de producción, para desarrollo', () => {
+      expect(errorDe({ JWT_SECRETO: 'cambia-este-secreto-en-produccion' })).toBeNull();
+      expect(errorDe({ JWT_SECRETO: 'cambia-este-secreto-en-produccion', NODE_ENV: 'development' })).toBeNull();
+    });
+
+    it('permite en producción un secreto propio', () => {
+      expect(errorDe({ NODE_ENV: 'production' })).toBeNull();
+    });
   });
 
   describe('JWT_EXPIRACION', () => {

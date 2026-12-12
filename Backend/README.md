@@ -22,6 +22,8 @@ npm install
 npm run start:dev
 ```
 
+`JWT_SECRETO` es obligatorio y debe tener al menos 32 caracteres; el archivo `.env.example` explica cómo generar uno. Si falta, la aplicación no arranca y lista qué variables corregir. Con `NODE_ENV=production` tampoco acepta el valor de ejemplo.
+
 La API queda expuesta bajo el prefijo `/api` (ej. `http://localhost:3000/api/autenticacion/login`).
 
 ### Superadministrador inicial

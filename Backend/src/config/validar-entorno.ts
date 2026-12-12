@@ -21,6 +21,11 @@ const vacioEsNoDefinido = () => Transform(({ value }) => (value === '' ? undefin
 const siSeDefineAlgunDatoDelSuperadmin = (entorno: VariablesDeEntorno) =>
   entorno.SUPERADMIN_EMAIL !== undefined || entorno.SUPERADMIN_CLAVE !== undefined;
 
+const LARGO_MINIMO_SECRETO_JWT = 32;
+
+/** Valores de ejemplo que nunca deben llegar a producción: están publicados en el repositorio. */
+const SECRETOS_DE_EJEMPLO = ['cambia-este-secreto-en-produccion', 'secreto-inseguro-cambiar'];
+
 const PUERTO = { message: 'debe ser un puerto válido (entero entre 1 y 65535)' };
 const TEXTO = { message: 'no puede estar vacía' };
 
@@ -60,10 +65,12 @@ class VariablesDeEntorno {
   @MinLength(1, TEXTO)
   DB_NOMBRE?: string;
 
-  @IsOptional()
-  @IsString(TEXTO)
-  @MinLength(1, TEXTO)
-  JWT_SECRETO?: string;
+  /** Obligatorio: con un valor conocido de antemano cualquiera podría firmar sesiones falsas. */
+  @IsString({ message: 'es obligatorio: define un secreto largo y aleatorio' })
+  @MinLength(LARGO_MINIMO_SECRETO_JWT, {
+    message: `debe tener al menos ${LARGO_MINIMO_SECRETO_JWT} caracteres (genera uno con: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")`,
+  })
+  JWT_SECRETO!: string;
 
   @IsOptional()
   @Matches(/^\d+(ms|s|m|h|d|w|y)?$/, {
@@ -108,10 +115,14 @@ export function validarEntorno(entorno: Record<string, unknown>): Record<string,
   const variables = plainToInstance(VariablesDeEntorno, entorno);
   const errores = validateSync(variables);
 
-  if (errores.length > 0) {
-    const detalle = errores.flatMap((error) =>
-      [...new Set(Object.values(error.constraints ?? {}))].map((mensaje) => `  - ${error.property}: ${mensaje}`),
-    );
+  const detalle = errores.flatMap((error) =>
+    [...new Set(Object.values(error.constraints ?? {}))].map((mensaje) => `  - ${error.property}: ${mensaje}`),
+  );
+  if (entorno.NODE_ENV === 'production' && SECRETOS_DE_EJEMPLO.includes(String(entorno.JWT_SECRETO))) {
+    detalle.push('  - JWT_SECRETO: es el valor de ejemplo del repositorio; en producción debes usar uno propio');
+  }
+
+  if (detalle.length > 0) {
     throw new Error(`Configuración de entorno inválida:\n${detalle.join('\n')}`);
   }
 

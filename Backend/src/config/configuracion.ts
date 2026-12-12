@@ -8,7 +8,8 @@ export default () => ({
     nombre: process.env.DB_NOMBRE ?? 'edutenant',
   },
   jwt: {
-    secreto: process.env.JWT_SECRETO ?? 'secreto-inseguro-cambiar',
+    // Obligatorio y validado en validar-entorno.ts: no hay valor por defecto a propósito.
+    secreto: process.env.JWT_SECRETO as string,
     expiracion: process.env.JWT_EXPIRACION ?? '8h',
   },
   superadmin: {

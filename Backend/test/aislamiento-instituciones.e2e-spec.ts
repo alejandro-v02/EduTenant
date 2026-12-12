@@ -136,7 +136,7 @@ describe('Aislamiento entre instituciones (e2e)', () => {
     await prepararBaseDeDatos();
     process.env.SUPERADMIN_EMAIL = SUPERADMIN.email;
     process.env.SUPERADMIN_CLAVE = SUPERADMIN.clave;
-    process.env.JWT_SECRETO = process.env.JWT_SECRETO ?? 'secreto-e2e';
+    process.env.JWT_SECRETO = process.env.JWT_SECRETO ?? 'secreto-para-pruebas-e2e-no-usar-en-produccion';
     process.env.RESEND_API_KEY = ''; // nunca se envían correos reales
 
     // Se importa después de fijar el entorno: la configuración se lee al cargar el módulo.
