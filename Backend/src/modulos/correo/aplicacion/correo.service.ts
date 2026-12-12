@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { UMBRAL_NOTA_BAJA } from '../../../compartido/tipos/umbrales';
+import { html } from '../../../compartido/utilidades/html';
 
 @Injectable()
 export class CorreoService {
@@ -18,11 +19,11 @@ export class CorreoService {
   }
 
   async enviarRecuperacionClave(destinatario: string, nombre: string, token: string): Promise<void> {
-    const enlace = `${this.urlFrontend}/restablecer-clave?token=${token}`;
+    const enlace = `${this.urlFrontend}/restablecer-clave?token=${encodeURIComponent(token)}`;
     await this.enviar(
       destinatario,
       'Recupera tu contraseña de Skolar',
-      `
+      html`
         <p>Hola ${nombre},</p>
         <p>Recibimos una solicitud para restablecer tu contraseña en Skolar.</p>
         <p><a href="${enlace}">Haz clic aquí para elegir una nueva contraseña</a></p>
@@ -35,7 +36,7 @@ export class CorreoService {
     await this.enviar(
       destinatario,
       `Inasistencia registrada en ${curso}`,
-      `
+      html`
         <p>Hola ${nombre},</p>
         <p>Se registró una inasistencia tuya en <strong>${curso}</strong> el día ${fecha}.</p>
         <p>Si crees que esto es un error, comunícate con tu profesor o coordinador.</p>
@@ -56,7 +57,7 @@ export class CorreoService {
     await this.enviar(
       destinatario,
       `Nueva nota registrada en ${curso}`,
-      `
+      html`
         <p>Hola ${nombre},</p>
         <p>Te registraron una nota de <strong>${valor}</strong> en <strong>${curso}</strong> (${descripcion}).</p>
         <p>Esta nota está por debajo del mínimo aprobatorio. Te recomendamos hablar con tu profesor.</p>
@@ -68,7 +69,7 @@ export class CorreoService {
     await this.enviar(
       destinatario,
       `Nuevo material publicado en ${curso}`,
-      `
+      html`
         <p>Hola ${nombre},</p>
         <p>Se publicó nuevo material en <strong>${curso}</strong>: <strong>${titulo}</strong>.</p>
         <p>Ingresa a Skolar para consultarlo.</p>
@@ -76,7 +77,10 @@ export class CorreoService {
     );
   }
 
-  private async enviar(destinatario: string, subject: string, html: string): Promise<void> {
+  private async enviar(destinatario: string, asunto: string, contenido: string): Promise<void> {
+    // El asunto es una cabecera: sin saltos de línea nadie puede añadirle otras cabeceras.
+    const subject = asunto.replace(/[\r\n]+/g, ' ').trim();
+
     if (!this.resend) {
       this.logger.warn(`RESEND_API_KEY no configurada: correo "${subject}" no enviado a ${destinatario}`);
       return;
@@ -85,7 +89,12 @@ export class CorreoService {
     // Un correo fallido nunca debe tumbar la operación (asistencia/nota/material) que lo originó.
     try {
       // El SDK de Resend no lanza cuando la API rechaza el envío: informa el fallo en `error`.
-      const { error } = await this.resend.emails.send({ from: this.remitente, to: destinatario, subject, html });
+      const { error } = await this.resend.emails.send({
+        from: this.remitente,
+        to: destinatario,
+        subject,
+        html: contenido,
+      });
       if (error) {
         this.registrarFallo(subject, destinatario, error.message);
       }

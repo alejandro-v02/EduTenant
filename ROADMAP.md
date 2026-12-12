@@ -78,7 +78,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 34. `feat: restrict cors to the frontend origin`
 - [x] 35. `feat: add security headers`
 - [x] 36. `feat: rate limit login and password recovery`
-- [ ] 37. `fix: escape user content in email templates`
+- [x] 37. `fix: escape user content in email templates`
 - [ ] 38. `chore: add initial database migration`
 - [ ] 39. `chore: disable automatic schema synchronization`
 - [ ] 40. `feat: add foreign keys between tables`
