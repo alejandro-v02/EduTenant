@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { JwtPayload } from '../../../../compartido/tipos/jwt-payload.interface';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
+import { InstitucionRepositorio } from '../../../instituciones/dominio/institucion.repositorio';
 import { UsuarioRepositorio } from '../../../usuarios/dominio/usuario.repositorio';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
     private readonly usuarioRepositorio: UsuarioRepositorio,
+    private readonly institucionRepositorio: InstitucionRepositorio,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -27,6 +29,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (!usuario || !usuario.activo) {
       throw new UnauthorizedException('El usuario no existe o está inactivo');
+    }
+
+    // Las sesiones abiertas también se cortan al desactivar la institución.
+    if (usuario.institucionId) {
+      const institucion = await this.institucionRepositorio.buscarPorId(usuario.institucionId);
+      if (!institucion?.activo) {
+        throw new UnauthorizedException('La institución está inactiva');
+      }
     }
 
     return {

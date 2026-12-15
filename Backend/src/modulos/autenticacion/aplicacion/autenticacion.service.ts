@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { JwtPayload } from '../../../compartido/tipos/jwt-payload.interface';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
 import { CorreoService } from '../../correo/aplicacion/correo.service';
+import { InstitucionRepositorio } from '../../instituciones/dominio/institucion.repositorio';
 import { Usuario } from '../../usuarios/dominio/usuario.entity';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
 
@@ -29,6 +30,7 @@ export class AutenticacionService {
     private readonly usuarioRepositorio: UsuarioRepositorio,
     private readonly jwtService: JwtService,
     private readonly correoService: CorreoService,
+    private readonly institucionRepositorio: InstitucionRepositorio,
   ) {}
 
   async iniciarSesion(email: string, clave: string): Promise<RespuestaLogin> {
@@ -41,6 +43,14 @@ export class AutenticacionService {
     const claveValida = await bcrypt.compare(clave, usuario.passwordHash);
     if (!claveValida) {
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    // Se comprueba después de la contraseña: sólo quien la conoce sabe que la institución está inactiva.
+    if (usuario.institucionId) {
+      const institucion = await this.institucionRepositorio.buscarPorId(usuario.institucionId);
+      if (!institucion?.activo) {
+        throw new ForbiddenException('Tu institución está inactiva. Contacta al administrador.');
+      }
     }
 
     const payload: JwtPayload = {

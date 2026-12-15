@@ -1,10 +1,12 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
+import { crearDoble } from '../../../pruebas/dobles';
 import { crearUsuario, DATOS_PERFIL_COMPLETO } from '../../../pruebas/fabricas';
 import { CorreoService } from '../../correo/aplicacion/correo.service';
+import { InstitucionRepositorio } from '../../instituciones/dominio/institucion.repositorio';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
 import { AutenticacionService } from './autenticacion.service';
 
@@ -17,6 +19,7 @@ describe('AutenticacionService', () => {
   const jwtService = new JwtService({ secret: 'secreto-de-prueba' });
   let repositorio: jest.Mocked<UsuarioRepositorio>;
   let correo: jest.Mocked<CorreoService>;
+  let instituciones: jest.Mocked<InstitucionRepositorio>;
   let servicio: AutenticacionService;
 
   beforeEach(() => {
@@ -28,7 +31,9 @@ describe('AutenticacionService', () => {
       limpiarTokenRecuperacion: jest.fn(),
     } as unknown as jest.Mocked<UsuarioRepositorio>;
     correo = { enviarRecuperacionClave: jest.fn() } as unknown as jest.Mocked<CorreoService>;
-    servicio = new AutenticacionService(repositorio, jwtService, correo);
+    instituciones = crearDoble<InstitucionRepositorio>('buscarPorId');
+    instituciones.buscarPorId.mockResolvedValue({ activo: true } as never);
+    servicio = new AutenticacionService(repositorio, jwtService, correo, instituciones);
   });
 
   describe('iniciarSesion', () => {
@@ -90,6 +95,38 @@ describe('AutenticacionService', () => {
         expect(respuesta.usuario.perfilCompleto).toBe(true);
       },
     );
+  });
+
+  describe('institución inactiva', () => {
+    const inactiva = () => instituciones.buscarPorId.mockResolvedValue({ activo: false } as never);
+
+    it.each([
+      ['está inactiva', { activo: false }],
+      ['ya no existe', null],
+    ])('no deja entrar cuando la institución %s', async (_caso, institucion) => {
+      instituciones.buscarPorId.mockResolvedValue(institucion as never);
+      repositorio.buscarPorEmail.mockResolvedValue(crearUsuario({ passwordHash: HASH_CLAVE }));
+
+      await expect(servicio.iniciarSesion('ana@prueba.test', CLAVE)).rejects.toThrow(ForbiddenException);
+      expect(instituciones.buscarPorId).toHaveBeenCalledWith('institucion-1');
+    });
+
+    it('no revela el estado a quien no conoce la contraseña', async () => {
+      inactiva();
+      repositorio.buscarPorEmail.mockResolvedValue(crearUsuario({ passwordHash: HASH_CLAVE }));
+
+      await expect(servicio.iniciarSesion('ana@prueba.test', 'otra')).rejects.toThrow(UnauthorizedException);
+      expect(instituciones.buscarPorId).not.toHaveBeenCalled();
+    });
+
+    it('no afecta al superadministrador, que no pertenece a ninguna', async () => {
+      inactiva();
+      repositorio.buscarPorEmail.mockResolvedValue(
+        crearUsuario({ passwordHash: HASH_CLAVE, institucionId: null, rol: RolUsuario.SUPERADMINISTRADOR }),
+      );
+
+      await expect(servicio.iniciarSesion('admin@prueba.test', CLAVE)).resolves.toBeDefined();
+    });
   });
 
   describe('solicitarRecuperacion', () => {

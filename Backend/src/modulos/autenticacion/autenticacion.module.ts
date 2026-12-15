@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { LimitadorModule } from '../../compartido/limitador/limitador.module';
 import { CorreoModule } from '../correo/correo.module';
+import { InstitucionesModule } from '../instituciones/instituciones.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionService } from './aplicacion/autenticacion.service';
 import { AutenticacionController } from './infraestructura/controllers/autenticacion.controller';
@@ -12,6 +13,7 @@ import { JwtStrategy } from './infraestructura/estrategias/jwt.strategy';
 @Module({
   imports: [
     UsuariosModule,
+    InstitucionesModule,
     CorreoModule,
     LimitadorModule,
     PassportModule,

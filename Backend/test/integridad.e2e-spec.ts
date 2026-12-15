@@ -35,6 +35,26 @@ describe('Integridad de los datos (e2e)', () => {
     await app?.close();
   });
 
+  it('al desactivar la institución corta las sesiones abiertas y bloquea el ingreso', async () => {
+    const auth = con(institucion.coordinador.token);
+    const activar = (activo: boolean) =>
+      bd.query('UPDATE instituciones SET activo = $1 WHERE id = $2', [activo, institucion.id]);
+    const entrar = () =>
+      http().post('/api/autenticacion/login').send({ email: 'coordinador1@e2e.test', clave: 'Clave12345' });
+
+    await activar(false);
+    try {
+      await http().get('/api/cursos').set(auth).expect(401);
+      const respuesta = await entrar().expect(403);
+      expect(respuesta.body.message).toContain('inactiva');
+    } finally {
+      await activar(true);
+    }
+
+    await http().get('/api/cursos').set(auth).expect(200);
+    await entrar().expect(200);
+  });
+
   it('no deja borrar un curso que ya tiene notas o asistencia', async () => {
     const auth = con(institucion.coordinador.token);
 
