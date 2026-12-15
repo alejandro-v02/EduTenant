@@ -86,7 +86,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 42. `feat: block access for inactive institutions`
 - [x] 43. `feat: invalidate sessions after password change`
 - [x] 44. `feat: add refresh tokens in http-only cookies`
-- [ ] 45. `feat: restore session on page reload`
+- [x] 45. `feat: restore session on page reload`
 
 ## Fase 4: Gestión completa
 

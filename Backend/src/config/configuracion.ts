@@ -23,7 +23,8 @@ export default () => ({
   jwt: {
     // Obligatorio y validado en validar-entorno.ts: no hay valor por defecto a propósito.
     secreto: process.env.JWT_SECRETO as string,
-    expiracion: process.env.JWT_EXPIRACION ?? '8h',
+    // Corta porque el cliente la renueva sola con la cookie de sesión.
+    expiracion: process.env.JWT_EXPIRACION ?? '15m',
   },
   superadmin: {
     email: process.env.SUPERADMIN_EMAIL,

@@ -1,43 +1,65 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { EstadoCargando } from '../componentes/moleculas/EstadoCargando';
 import { SesionContext } from './contextoSesion';
 import type { SesionContextValor } from './contextoSesion';
-import { iniciarSesion as iniciarSesionApi } from '../servicios/serviciosAuth';
-import { establecerToken, registrarManejadorExpiracion } from '../servicios/tokenStore';
-import type { UsuarioSesion } from '../tipos/tipos';
+import { cerrarSesion, iniciarSesion as iniciarSesionApi, renovarSesion } from '../servicios/serviciosAuth';
+import { establecerToken, registrarManejadorExpiracion, registrarManejadorRenovacion } from '../servicios/tokenStore';
+import type { RespuestaLogin, UsuarioSesion } from '../tipos/tipos';
 
 /**
- * El token vive únicamente en memoria (estado de React + tokenStore para el interceptor de
- * Axios). No se persiste en localStorage/sessionStorage por seguridad: al recargar la página
- * la sesión se pierde intencionalmente y el usuario debe autenticarse de nuevo.
+ * El token de acceso vive sólo en memoria (nunca en localStorage/sessionStorage). Al recargar la
+ * página se recupera con la cookie `httpOnly` de renovación, que JavaScript no puede leer.
  */
 export function SesionProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [restaurando, setRestaurando] = useState(true);
 
-  const logout = useCallback(() => {
+  const aplicarSesion = useCallback((sesion: RespuestaLogin) => {
+    setUsuario(sesion.usuario);
+    setToken(sesion.tokenAcceso);
+    establecerToken(sesion.tokenAcceso);
+  }, []);
+
+  const limpiarSesion = useCallback(() => {
     setUsuario(null);
     setToken(null);
     establecerToken(null);
   }, []);
 
-  useEffect(() => {
-    registrarManejadorExpiracion(logout);
-  }, [logout]);
+  const logout = useCallback(() => {
+    limpiarSesion();
+    // Sin conexión la cookie caducará sola: no se bloquea el cierre en este navegador.
+    cerrarSesion().catch(() => undefined);
+  }, [limpiarSesion]);
 
-  const login = useCallback(async (email: string, clave: string) => {
-    setCargando(true);
-    try {
-      const respuesta = await iniciarSesionApi(email, clave);
-      setUsuario(respuesta.usuario);
-      setToken(respuesta.tokenAcceso);
-      establecerToken(respuesta.tokenAcceso);
-      return respuesta.usuario;
-    } finally {
-      setCargando(false);
-    }
-  }, []);
+  useEffect(() => {
+    registrarManejadorExpiracion(limpiarSesion);
+    registrarManejadorRenovacion(aplicarSesion);
+  }, [limpiarSesion, aplicarSesion]);
+
+  useEffect(() => {
+    renovarSesion()
+      .then(aplicarSesion)
+      .catch(() => undefined)
+      .finally(() => setRestaurando(false));
+  }, [aplicarSesion]);
+
+  const login = useCallback(
+    async (email: string, clave: string) => {
+      setCargando(true);
+      try {
+        const respuesta = await iniciarSesionApi(email, clave);
+        aplicarSesion(respuesta);
+        return respuesta.usuario;
+      } finally {
+        setCargando(false);
+      }
+    },
+    [aplicarSesion],
+  );
 
   const actualizarUsuarioSesion = useCallback((cambios: Partial<UsuarioSesion>) => {
     setUsuario((previo) => (previo ? { ...previo, ...cambios } : previo));
@@ -62,6 +84,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     }),
     [usuario, token, cargando, login, logout, actualizarUsuarioSesion, actualizarToken],
   );
+
+  // Hasta saber si había una sesión no se pintan las rutas: evitaría mandar al login por error.
+  if (restaurando) {
+    return <EstadoCargando />;
+  }
 
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }

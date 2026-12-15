@@ -1,7 +1,8 @@
 import axios, { AxiosError } from 'axios';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import clienteApi, { extraerMensajeError } from './clienteApi';
+import type { Mock } from 'vitest';
+import clienteApi, { extraerMensajeError, renovarSesion } from './clienteApi';
 import { establecerToken, notificarExpiracion, obtenerToken, registrarManejadorExpiracion } from './tokenStore';
 
 function errorHttp(status: number, data: unknown): AxiosError {
@@ -104,6 +105,81 @@ describe('clienteApi', () => {
     await expect(clienteApi.get('/cursos')).rejects.toBeDefined();
 
     expect(alExpirar).not.toHaveBeenCalled();
+  });
+});
+
+describe('renovación de la sesión', () => {
+  const adaptadorOriginal = clienteApi.defaults.adapter;
+  let rutas: string[];
+  let renovacionFalla: boolean;
+  let alExpirar: Mock<() => void>;
+
+  /** API simulada: el token 'viejo' ya no vale; la renovación entrega 'nuevo'. */
+  beforeEach(() => {
+    rutas = [];
+    renovacionFalla = false;
+    alExpirar = vi.fn<() => void>();
+    registrarManejadorExpiracion(alExpirar);
+    establecerToken('viejo');
+    clienteApi.defaults.adapter = async (config) => {
+      rutas.push(config.url ?? '');
+      const responder = (status: number, data: unknown = {}) => {
+        const respuesta = { data, status, statusText: '', headers: {}, config } as AxiosResponse;
+        if (status >= 400) throw new AxiosError('fallo', 'ERR_BAD_REQUEST', config, undefined, respuesta);
+        return respuesta;
+      };
+      if (config.url === '/autenticacion/refrescar') {
+        return renovacionFalla ? responder(401) : responder(200, { tokenAcceso: 'nuevo', usuario: {} });
+      }
+      return config.headers.get('Authorization') === 'Bearer nuevo' ? responder(200, 'listo') : responder(401);
+    };
+  });
+
+  afterEach(() => {
+    clienteApi.defaults.adapter = adaptadorOriginal;
+  });
+
+  it('envía las cookies para poder renovar', () => {
+    expect(clienteApi.defaults.withCredentials).toBe(true);
+  });
+
+  it('ante un 401 renueva el token y repite la petición sin que el usuario lo note', async () => {
+    const respuesta = await clienteApi.get('/cursos');
+
+    expect(respuesta.data).toBe('listo');
+    expect(rutas).toEqual(['/cursos', '/autenticacion/refrescar', '/cursos']);
+    expect(obtenerToken()).toBe('nuevo');
+    expect(alExpirar).not.toHaveBeenCalled();
+  });
+
+  it('varias peticiones que fallan a la vez comparten una sola renovación', async () => {
+    await Promise.all([clienteApi.get('/cursos'), clienteApi.get('/notas/mias'), clienteApi.get('/perfil')]);
+
+    expect(rutas.filter((ruta) => ruta === '/autenticacion/refrescar')).toHaveLength(1);
+  });
+
+  it('si no se puede renovar, da la sesión por expirada y devuelve el error original', async () => {
+    renovacionFalla = true;
+
+    await expect(clienteApi.get('/cursos')).rejects.toMatchObject({ response: { status: 401 } });
+
+    expect(alExpirar).toHaveBeenCalledTimes(1);
+    expect(rutas).toEqual(['/cursos', '/autenticacion/refrescar']);
+  });
+
+  it('un 401 al ingresar no intenta renovar ni expira la sesión', async () => {
+    await expect(clienteApi.post('/autenticacion/login', {})).rejects.toBeDefined();
+
+    expect(rutas).toEqual(['/autenticacion/login']);
+    expect(alExpirar).not.toHaveBeenCalled();
+  });
+
+  it('descarta una renovación que llega después de cerrar la sesión', async () => {
+    const pendiente = renovarSesion();
+    establecerToken(null);
+
+    await expect(pendiente).rejects.toThrow('La sesión se cerró mientras se renovaba');
+    expect(obtenerToken()).toBeNull();
   });
 });
 
