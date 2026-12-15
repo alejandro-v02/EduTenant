@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { violaUnicidad } from '../../../../compartido/utilidades/errores-bd';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DatosCrearInstitucion, Institucion } from '../../dominio/institucion.entity';
@@ -14,8 +15,15 @@ export class InstitucionesRepositorioTypeOrm implements InstitucionRepositorio {
 
   async crear(datos: DatosCrearInstitucion): Promise<Institucion> {
     const entidad = this.repositorio.create(datos);
-    const guardada = await this.repositorio.save(entidad);
-    return this.aDominio(guardada);
+    try {
+      return this.aDominio(await this.repositorio.save(entidad));
+    } catch (error) {
+      // Dos altas simultáneas pueden superar la comprobación previa del slug.
+      if (violaUnicidad(error)) {
+        throw new ConflictException('Ya existe una institución con ese slug');
+      }
+      throw error;
+    }
   }
 
   async buscarPorId(id: string): Promise<Institucion | null> {

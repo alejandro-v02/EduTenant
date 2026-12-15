@@ -1,12 +1,22 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { arrancarApp, con, crearInstitucion, iniciarSesion, Institucion, SUPERADMIN } from './ayudantes';
+import { TransaccionDeAlta } from '../src/modulos/superadministrador/dominio/alta-institucion.transaccion';
+import {
+  arrancarApp,
+  con,
+  crearInstitucion,
+  datosInstitucion,
+  iniciarSesion,
+  Institucion,
+  SUPERADMIN,
+} from './ayudantes';
 
 describe('Integridad de los datos (e2e)', () => {
   let app: INestApplication;
   let institucion: Institucion;
   let bd: DataSource;
+  let superToken: string;
 
   const http = () => request(app.getHttpServer());
   const contar = async (tabla: string, cursoId: string): Promise<number> => {
@@ -17,7 +27,7 @@ describe('Integridad de los datos (e2e)', () => {
   beforeAll(async () => {
     app = await arrancarApp();
     bd = app.get(DataSource);
-    const superToken = await iniciarSesion(app, SUPERADMIN.email, SUPERADMIN.clave);
+    superToken = await iniciarSesion(app, SUPERADMIN.email, SUPERADMIN.clave);
     institucion = await crearInstitucion(app, superToken, 1);
   });
 
@@ -59,6 +69,47 @@ describe('Integridad de los datos (e2e)', () => {
 
     expect(await contar('matriculas', cursoId)).toBe(0);
     expect(await contar('materiales', cursoId)).toBe(0);
+  });
+
+  const totalInstituciones = async (): Promise<number> => {
+    const [{ total }] = await bd.query('SELECT COUNT(*)::int AS total FROM instituciones');
+    return total;
+  };
+
+  it('si algo falla a mitad del alta, la institución no llega a guardarse', async () => {
+    const antes = await totalInstituciones();
+
+    const alta = app.get(TransaccionDeAlta, { strict: false }).ejecutar(async ({ instituciones }) => {
+      await instituciones.crear({
+        nombre: 'A medias',
+        slug: 'a-medias',
+        plan: 'basico',
+        direccion: 'Calle 1',
+        telefono: '3000000000',
+        email: 'medias@e2e.test',
+        departamento: 'Antioquia',
+        municipio: 'Medellín',
+        descripcion: null,
+      });
+      throw new Error('fallo al crear el coordinador');
+    });
+
+    await expect(alta).rejects.toThrow('fallo al crear el coordinador');
+    expect(await totalInstituciones()).toBe(antes);
+  });
+
+  it('dos altas simultáneas con el mismo coordinador dejan una sola institución', async () => {
+    const antes = await totalInstituciones();
+    const alta = (slug: string) =>
+      http()
+        .post('/api/superadministrador/instituciones')
+        .set(con(superToken))
+        .send({ ...datosInstitucion(7), slug });
+
+    const respuestas = await Promise.all([alta('gemela-a'), alta('gemela-b')]);
+
+    expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await totalInstituciones()).toBe(antes + 1);
   });
 
   it('la base de datos rechaza una matrícula que apunte a un curso inexistente', async () => {

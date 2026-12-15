@@ -7,6 +7,7 @@ import { Institucion } from '../../instituciones/dominio/institucion.entity';
 import { InstitucionRepositorio } from '../../instituciones/dominio/institucion.repositorio';
 import { aUsuarioPublico, UsuarioPublico } from '../../usuarios/dominio/usuario.entity';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
+import { TransaccionDeAlta } from '../dominio/alta-institucion.transaccion';
 
 interface DatosCrearInstitucionConCoordinador {
   nombreInstitucion: string;
@@ -51,6 +52,7 @@ export class SuperadministradorService {
     private readonly institucionRepositorio: InstitucionRepositorio,
     private readonly usuarioRepositorio: UsuarioRepositorio,
     private readonly cursoRepositorio: CursoRepositorio,
+    private readonly transaccion: TransaccionDeAlta,
   ) {}
 
   async crearInstitucionConCoordinador(datos: DatosCrearInstitucionConCoordinador): Promise<ResultadoCrearInstitucion> {
@@ -64,43 +66,47 @@ export class SuperadministradorService {
       throw new ConflictException('Ya existe un usuario registrado con ese email');
     }
 
-    // Se comprueba antes de crear la institución para no dejarla sin coordinador.
+    // Comprobación previa para responder con un mensaje claro; la base de datos es la garantía final.
     const documentoExistente = await this.usuarioRepositorio.buscarPorNumeroDocumento(datos.numeroDocumentoCoordinador);
     if (documentoExistente) {
       throw new ConflictException('Ya existe un usuario registrado con ese número de documento');
     }
 
-    const institucion = await this.institucionRepositorio.crear({
-      nombre: datos.nombreInstitucion,
-      slug: datos.slug,
-      plan: datos.plan ?? 'basico',
-      direccion: datos.direccionInstitucion,
-      telefono: datos.telefonoInstitucion,
-      email: datos.emailInstitucion,
-      departamento: datos.departamentoInstitucion,
-      municipio: datos.municipioInstitucion,
-      descripcion: datos.descripcionInstitucion ?? null,
-    });
-
+    // El hash es lento a propósito: se calcula antes para no alargar la transacción.
     const passwordHash = await bcrypt.hash(datos.claveCoordinador, 10);
 
-    const coordinador = await this.usuarioRepositorio.crear({
-      institucionId: institucion.id,
-      nombre: datos.nombreCoordinador,
-      apellido: datos.apellidoCoordinador,
-      email: datos.emailCoordinador,
-      passwordHash,
-      rol: RolUsuario.COORDINADOR,
-      tipoDocumento: datos.tipoDocumentoCoordinador,
-      numeroDocumento: datos.numeroDocumentoCoordinador,
-      telefono: datos.telefonoCoordinador,
-      direccion: datos.direccionCoordinador,
-      departamento: datos.departamentoCoordinador,
-      municipio: datos.municipioCoordinador,
-      fechaNacimiento: datos.fechaNacimientoCoordinador ? new Date(datos.fechaNacimientoCoordinador) : null,
-    });
+    // Institución y coordinador se crean juntos: si algo falla no queda una institución sin nadie.
+    return this.transaccion.ejecutar(async ({ instituciones, usuarios }) => {
+      const institucion = await instituciones.crear({
+        nombre: datos.nombreInstitucion,
+        slug: datos.slug,
+        plan: datos.plan ?? 'basico',
+        direccion: datos.direccionInstitucion,
+        telefono: datos.telefonoInstitucion,
+        email: datos.emailInstitucion,
+        departamento: datos.departamentoInstitucion,
+        municipio: datos.municipioInstitucion,
+        descripcion: datos.descripcionInstitucion ?? null,
+      });
 
-    return { institucion, coordinador: aUsuarioPublico(coordinador) };
+      const coordinador = await usuarios.crear({
+        institucionId: institucion.id,
+        nombre: datos.nombreCoordinador,
+        apellido: datos.apellidoCoordinador,
+        email: datos.emailCoordinador,
+        passwordHash,
+        rol: RolUsuario.COORDINADOR,
+        tipoDocumento: datos.tipoDocumentoCoordinador,
+        numeroDocumento: datos.numeroDocumentoCoordinador,
+        telefono: datos.telefonoCoordinador,
+        direccion: datos.direccionCoordinador,
+        departamento: datos.departamentoCoordinador,
+        municipio: datos.municipioCoordinador,
+        fechaNacimiento: datos.fechaNacimientoCoordinador ? new Date(datos.fechaNacimientoCoordinador) : null,
+      });
+
+      return { institucion, coordinador: aUsuarioPublico(coordinador) };
+    });
   }
 
   listarInstituciones(): Promise<Institucion[]> {
