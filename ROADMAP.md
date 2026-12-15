@@ -90,7 +90,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 
 ## Fase 4: Gestión completa
 
-- [ ] 46. `feat: add user update endpoint`
+- [x] 46. `feat: add user update endpoint`
 - [ ] 47. `feat: add user activation endpoints`
 - [ ] 48. `feat: edit and deactivate users from the web`
 - [ ] 49. `feat: add institution update and status endpoints`

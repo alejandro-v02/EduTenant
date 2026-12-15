@@ -86,6 +86,7 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
     }
     Object.assign(entidad, {
       ...cambios,
+      email: cambios.email !== undefined ? normalizarEmail(cambios.email) : entidad.email,
       fechaNacimiento:
         cambios.fechaNacimiento !== undefined ? this.aFechaOrm(cambios.fechaNacimiento) : entidad.fechaNacimiento,
     });

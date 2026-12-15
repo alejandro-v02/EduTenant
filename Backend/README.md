@@ -57,6 +57,7 @@ No existe un endpoint público para crear el primer superadministrador (sería u
 - `instituciones` — `GET|PATCH /api/instituciones/actual`
 - `usuarios` — `POST|GET /api/usuarios/profesores`, `POST|GET /api/usuarios/estudiantes`
 - `cursos` — `POST|GET /api/cursos`, `GET|PATCH|DELETE /api/cursos/:id`
+- `usuarios` (edición) — `PATCH /api/usuarios/:id`, sólo el coordinador y sólo sobre profesores y estudiantes de su institución
 - `matriculas` — `POST /api/matriculas`, `GET /api/matriculas/curso/:cursoId`, `GET /api/matriculas/mias`
 - `asistencia` — `POST /api/asistencia`, `GET /api/asistencia/curso/:cursoId`, `GET /api/asistencia/mia`
 - `notas` — `POST /api/notas`, `PATCH /api/notas/:id`, `GET /api/notas/curso/:cursoId`, `GET /api/notas/mias`

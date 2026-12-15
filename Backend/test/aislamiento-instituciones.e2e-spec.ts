@@ -76,6 +76,14 @@ describe('Aislamiento entre instituciones (e2e)', () => {
       expect(body.map((u: { id: string }) => u.id)).toEqual([a.estudiante.id]);
     });
 
+    it('no puede editar a un usuario de otra institución', async () => {
+      await http()
+        .patch(`/api/usuarios/${a.estudiante.id}`)
+        .set(con(b.coordinador.token))
+        .send({ nombre: 'Intruso' })
+        .expect(404);
+    });
+
     it('no puede restablecer la clave de un usuario de otra institución', async () => {
       await http()
         .patch(`/api/usuarios/${a.estudiante.id}/clave`)

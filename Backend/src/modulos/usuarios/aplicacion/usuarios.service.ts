@@ -1,14 +1,22 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
-import { aUsuarioParaDocente, aUsuarioPublico, UsuarioPublico } from '../dominio/usuario.entity';
-import { UsuarioRepositorio } from '../dominio/usuario.repositorio';
+import { aUsuarioParaDocente, aUsuarioPublico, Usuario, UsuarioPublico } from '../dominio/usuario.entity';
+import { DatosActualizarPerfil, UsuarioRepositorio } from '../dominio/usuario.repositorio';
 
 interface DatosNuevoUsuarioInstitucion {
   nombre: string;
   email: string;
   clave: string;
 }
+
+type DatosEdicionUsuario = Omit<DatosActualizarPerfil, 'fechaNacimiento'> & { fechaNacimiento?: string | null };
 
 /** Casos de uso del coordinador para gestionar profesores y estudiantes de SU institución. */
 @Injectable()
@@ -38,18 +46,49 @@ export class UsuariosService {
     return estudiantes.map(aUsuarioPublico);
   }
 
+  /** El coordinador corrige los datos de un profesor o estudiante de su institución. */
+  async actualizar(institucionId: string, usuarioId: string, datos: DatosEdicionUsuario): Promise<UsuarioPublico> {
+    const usuario = await this.buscarGestionable(institucionId, usuarioId, 'editar');
+
+    // Omitir un campo lo conserva; el nombre y el correo no pueden quedar vacíos.
+    if (datos.nombre === null || datos.email === null) {
+      throw new BadRequestException('El nombre y el email no pueden quedar vacíos');
+    }
+    if (datos.email !== undefined && datos.email !== usuario.email) {
+      const otro = await this.usuarioRepositorio.buscarPorEmail(datos.email);
+      if (otro && otro.id !== usuario.id) {
+        throw new ConflictException('Ya existe un usuario registrado con ese email');
+      }
+    }
+
+    const { fechaNacimiento, ...resto } = datos;
+    const actualizado = await this.usuarioRepositorio.actualizarPerfil(usuario.id, {
+      ...resto,
+      ...(fechaNacimiento !== undefined && {
+        fechaNacimiento: fechaNacimiento ? new Date(fechaNacimiento) : null,
+      }),
+    });
+    return aUsuarioPublico(actualizado);
+  }
+
   /** El coordinador sólo puede restablecer la clave de profesores/estudiantes de su propia institución. */
   async restablecerClave(institucionId: string, usuarioId: string, claveNueva: string): Promise<void> {
+    const usuario = await this.buscarGestionable(institucionId, usuarioId, 'restablecer la clave');
+
+    const passwordHash = await bcrypt.hash(claveNueva, 10);
+    await this.usuarioRepositorio.actualizarPasswordHash(usuario.id, passwordHash);
+  }
+
+  /** Busca en la institución a un usuario que el coordinador puede gestionar. */
+  private async buscarGestionable(institucionId: string, usuarioId: string, accion: string): Promise<Usuario> {
     const usuario = await this.usuarioRepositorio.buscarPorIdEnInstitucion(usuarioId, institucionId);
     if (!usuario) {
       throw new NotFoundException('Usuario no encontrado en esta institución');
     }
     if (usuario.rol !== RolUsuario.PROFESOR && usuario.rol !== RolUsuario.ESTUDIANTE) {
-      throw new ForbiddenException('Sólo se puede restablecer la clave de profesores o estudiantes');
+      throw new ForbiddenException(`Sólo se puede ${accion} a profesores o estudiantes`);
     }
-
-    const passwordHash = await bcrypt.hash(claveNueva, 10);
-    await this.usuarioRepositorio.actualizarPasswordHash(usuario.id, passwordHash);
+    return usuario;
   }
 
   private async crearUsuarioEnInstitucion(

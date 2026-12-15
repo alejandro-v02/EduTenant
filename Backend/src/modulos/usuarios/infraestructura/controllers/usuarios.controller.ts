@@ -19,6 +19,7 @@ import { RolesGuard } from '../../../../compartido/guards/roles.guard';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
 import { UsuariosService } from '../../aplicacion/usuarios.service';
+import { ActualizarUsuarioDto } from '../dto/actualizar-usuario.dto';
 import { CrearEstudianteDto } from '../dto/crear-estudiante.dto';
 import { CrearProfesorDto } from '../dto/crear-profesor.dto';
 import { RestablecerClaveDto } from '../dto/restablecer-clave.dto';
@@ -56,6 +57,16 @@ export class UsuariosController {
   listarEstudiantes(@InstitucionActual() institucionId: string, @UsuarioActual() usuario: UsuarioAutenticado) {
     const profesorId = usuario.rol === RolUsuario.PROFESOR ? usuario.id : undefined;
     return this.usuariosService.listarEstudiantes(institucionId, profesorId);
+  }
+
+  @Patch(':id')
+  @Roles(RolUsuario.COORDINADOR)
+  actualizar(
+    @InstitucionActual() institucionId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarUsuarioDto,
+  ) {
+    return this.usuariosService.actualizar(institucionId, id, dto);
   }
 
   @Patch(':id/clave')

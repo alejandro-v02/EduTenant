@@ -78,6 +78,21 @@ describe('Integridad de los datos (e2e)', () => {
     institucion.estudiante.token = await iniciarSesion(app, correo);
   });
 
+  it('el coordinador edita a un estudiante, con las mismas reglas de unicidad', async () => {
+    const auth = con(institucion.coordinador.token);
+    const ruta = `/api/usuarios/${institucion.estudiante.id}`;
+
+    const { body } = await http().patch(ruta).set(auth).send({ apellido: 'Gómez', telefono: '3111111111' }).expect(200);
+    expect(body).toMatchObject({ apellido: 'Gómez', telefono: '3111111111', email: 'estudiante1@e2e.test' });
+    expect(body).not.toHaveProperty('passwordHash');
+
+    await http().patch(ruta).set(auth).send({ email: 'Profesor1@E2E.test' }).expect(409);
+    await http().patch(ruta).set(auth).send({ nombre: null }).expect(400);
+    await http().patch(ruta).set(auth).send({ rol: 'coordinador' }).expect(400);
+    await http().patch(ruta).set(con(institucion.profesor.token)).send({ apellido: 'X' }).expect(403);
+    await http().patch(`/api/usuarios/${institucion.coordinador.id}`).set(auth).send({ apellido: 'Otro' }).expect(403);
+  });
+
   it('no deja borrar un curso que ya tiene notas o asistencia', async () => {
     const auth = con(institucion.coordinador.token);
 

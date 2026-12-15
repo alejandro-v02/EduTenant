@@ -20,6 +20,7 @@ export interface DatosCrearUsuario {
 
 export interface DatosActualizarPerfil {
   nombre?: string;
+  email?: string;
   apellido?: string;
   tipoDocumento?: TipoDocumento;
   numeroDocumento?: string;
