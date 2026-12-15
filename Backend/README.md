@@ -115,6 +115,8 @@ npm run migration:run:prod                  # aplica las migraciones desde el c�
 
 Cuando cambies una entidad (`*.orm-entity.ts`), genera la migración correspondiente y súbela junto con el cambio. La integración continua aplica las migraciones sobre una base vacía y ejecuta `migration:check`, así que un cambio de entidad sin migración no pasa.
 
+Las tablas están unidas por llaves foráneas. Al borrar un curso se borran sus matrículas y materiales, pero **no** se puede borrar si ya tiene notas o asistencia. Si la migración `LlavesForaneas` encuentra filas huérfanas de versiones anteriores, se detiene y las lista sin borrar nada.
+
 La aplicación **no** modifica el esquema al arrancar: hay que ejecutar `npm run migration:run` en una instalación nueva y después de cada actualización.
 
 Si tu base de datos la creó una versión anterior (cuando el esquema se sincronizaba solo), ejecuta `npm run migration:run` igual: la migración inicial detecta las tablas existentes, no toca los datos y aplica sólo lo que falta.

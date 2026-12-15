@@ -81,7 +81,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 37. `fix: escape user content in email templates`
 - [x] 38. `chore: add initial database migration`
 - [x] 39. `chore: disable automatic schema synchronization`
-- [ ] 40. `feat: add foreign keys between tables`
+- [x] 40. `feat: add foreign keys between tables`
 - [ ] 41. `fix: create institution and coordinator in one transaction`
 - [ ] 42. `feat: block access for inactive institutions`
 - [ ] 43. `feat: invalidate sessions after password change`

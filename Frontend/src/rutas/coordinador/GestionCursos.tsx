@@ -54,7 +54,7 @@ export default function GestionCursos() {
   }
 
   async function eliminar(id: string) {
-    if (!confirm('¿Eliminar este curso?')) return;
+    if (!confirm('¿Eliminar este curso? También se borrarán sus matrículas y su material.')) return;
     try {
       await eliminarCurso(id);
       notificar('exito', 'Curso eliminado correctamente.');

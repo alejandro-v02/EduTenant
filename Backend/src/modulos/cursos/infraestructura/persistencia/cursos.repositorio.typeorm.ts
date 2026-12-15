@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { violaClaveForanea } from '../../../../compartido/utilidades/errores-bd';
 import { MatriculaOrmEntity } from '../../../matriculas/infraestructura/persistencia/matricula.orm-entity';
 import { Curso, DatosCrearCurso } from '../../dominio/curso.entity';
 import { CursoRepositorio } from '../../dominio/curso.repositorio';
@@ -64,7 +65,15 @@ export class CursosRepositorioTypeOrm implements CursoRepositorio {
     if (!entidad) {
       throw new NotFoundException('Curso no encontrado');
     }
-    await this.repositorio.remove(entidad);
+    try {
+      await this.repositorio.remove(entidad);
+    } catch (error) {
+      // Las notas y la asistencia son registros académicos: la base de datos impide borrarlos.
+      if (violaClaveForanea(error)) {
+        throw new ConflictException('No se puede eliminar un curso que ya tiene notas o asistencia registradas');
+      }
+      throw error;
+    }
   }
 
   private aDominio(entidad: CursoOrmEntity): Curso {

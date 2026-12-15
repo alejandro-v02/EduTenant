@@ -1,4 +1,16 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
+import { CursoOrmEntity } from '../../../cursos/infraestructura/persistencia/curso.orm-entity';
+import { InstitucionOrmEntity } from '../../../instituciones/infraestructura/persistencia/institucion.orm-entity';
+import { UsuarioOrmEntity } from '../../../usuarios/infraestructura/persistencia/usuario.orm-entity';
 
 @Entity('notas')
 @Index(['institucionId', 'cursoId', 'estudianteId'])
@@ -34,4 +46,16 @@ export class NotaOrmEntity {
 
   @CreateDateColumn({ name: 'creado_en' })
   creadoEn: Date;
+
+  @ManyToOne(() => InstitucionOrmEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'institucion_id' })
+  institucion?: Relation<InstitucionOrmEntity>;
+
+  @ManyToOne(() => CursoOrmEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'curso_id' })
+  curso?: Relation<CursoOrmEntity>;
+
+  @ManyToOne(() => UsuarioOrmEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'estudiante_id' })
+  estudiante?: Relation<UsuarioOrmEntity>;
 }

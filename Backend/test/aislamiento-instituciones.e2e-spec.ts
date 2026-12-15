@@ -1,33 +1,17 @@
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { UMBRAL_NOTA_BAJA } from '../src/compartido/tipos/umbrales';
-import { prepararBaseDeDatos } from './base-de-datos';
-
-const CLAVE = 'Clave12345';
-const FECHA = '2026-11-30';
-// Una nota baja en cualquier escala: genera notificación para el estudiante.
-const NOTA_BAJA = UMBRAL_NOTA_BAJA - 1;
-const SUPERADMIN = { email: 'super@e2e.test', clave: CLAVE };
-
-interface Persona {
-  id: string;
-  token: string;
-}
-
-/** Todo lo que se crea para una institución, junto con sus identificadores y sesiones. */
-interface Institucion {
-  id: string;
-  nombre: string;
-  coordinador: Persona;
-  profesor: Persona;
-  estudiante: Persona;
-  cursoId: string;
-  matriculaId: string;
-  materialId: string;
-  notaId: string;
-}
+import {
+  arrancarApp,
+  CLAVE,
+  con,
+  crearInstitucion,
+  FECHA,
+  iniciarSesion,
+  Institucion,
+  NOTA_BAJA,
+  SUPERADMIN,
+} from './ayudantes';
 
 describe('Aislamiento entre instituciones (e2e)', () => {
   let app: INestApplication;
@@ -36,121 +20,12 @@ describe('Aislamiento entre instituciones (e2e)', () => {
   let b: Institucion;
 
   const http = () => request(app.getHttpServer());
-  const con = (token: string) => ({ Authorization: `Bearer ${token}` });
-
-  async function iniciarSesion(email: string, clave = CLAVE): Promise<string> {
-    const { body } = await http().post('/api/autenticacion/login').send({ email, clave }).expect(200);
-    return body.tokenAcceso;
-  }
-
-  async function crearPersona(
-    tipo: 'profesores' | 'estudiantes',
-    coordinador: string,
-    correo: string,
-  ): Promise<Persona> {
-    const { body } = await http()
-      .post(`/api/usuarios/${tipo}`)
-      .set(con(coordinador))
-      .send({ nombre: correo.split('@')[0], email: correo, clave: CLAVE })
-      .expect(201);
-    return { id: body.id, token: await iniciarSesion(correo) };
-  }
-
-  async function crearInstitucion(n: number): Promise<Institucion> {
-    const nombre = `Colegio ${n}`;
-    const { body } = await http()
-      .post('/api/superadministrador/instituciones')
-      .set(con(superToken))
-      .send({
-        nombreInstitucion: nombre,
-        slug: `colegio-${n}`,
-        direccionInstitucion: 'Calle 1 # 2-3',
-        telefonoInstitucion: '3000000000',
-        emailInstitucion: `info${n}@e2e.test`,
-        departamentoInstitucion: 'Antioquia',
-        municipioInstitucion: 'Medellín',
-        nombreCoordinador: 'Cora',
-        apellidoCoordinador: 'Prueba',
-        tipoDocumentoCoordinador: 'cedula_ciudadania',
-        numeroDocumentoCoordinador: `100000${n}`,
-        telefonoCoordinador: '3000000001',
-        direccionCoordinador: 'Calle 4 # 5-6',
-        departamentoCoordinador: 'Antioquia',
-        municipioCoordinador: 'Medellín',
-        emailCoordinador: `coordinador${n}@e2e.test`,
-        claveCoordinador: CLAVE,
-      })
-      .expect(201);
-
-    const coordinador = { id: body.coordinador.id, token: await iniciarSesion(`coordinador${n}@e2e.test`) };
-    const profesor = await crearPersona('profesores', coordinador.token, `profesor${n}@e2e.test`);
-    const estudiante = await crearPersona('estudiantes', coordinador.token, `estudiante${n}@e2e.test`);
-
-    const curso = await http()
-      .post('/api/cursos')
-      .set(con(coordinador.token))
-      .send({ nombre: `Curso ${n}`, descripcion: 'Original', profesorId: profesor.id })
-      .expect(201);
-    const matricula = await http()
-      .post('/api/matriculas')
-      .set(con(coordinador.token))
-      .send({ cursoId: curso.body.id, estudianteId: estudiante.id })
-      .expect(201);
-    const material = await http()
-      .post('/api/materiales')
-      .set(con(profesor.token))
-      .send({ cursoId: curso.body.id, titulo: `Guía ${n}`, archivoUrl: 'https://ejemplo.test/guia.pdf' })
-      .expect(201);
-    const nota = await http()
-      .post('/api/notas')
-      .set(con(profesor.token))
-      .send({
-        cursoId: curso.body.id,
-        estudianteId: estudiante.id,
-        valor: NOTA_BAJA,
-        descripcion: 'Taller',
-        fecha: FECHA,
-      })
-      .expect(201);
-    // Una ausencia genera la notificación que luego intentaremos leer desde otra institución.
-    await http()
-      .post('/api/asistencia')
-      .set(con(profesor.token))
-      .send({ cursoId: curso.body.id, estudianteId: estudiante.id, fecha: FECHA, estado: 'ausente' })
-      .expect(201);
-
-    return {
-      id: body.institucion.id,
-      nombre,
-      coordinador,
-      profesor,
-      estudiante,
-      cursoId: curso.body.id,
-      matriculaId: matricula.body.id,
-      materialId: material.body.id,
-      notaId: nota.body.id,
-    };
-  }
 
   beforeAll(async () => {
-    await prepararBaseDeDatos();
-    process.env.SUPERADMIN_EMAIL = SUPERADMIN.email;
-    process.env.SUPERADMIN_CLAVE = SUPERADMIN.clave;
-    process.env.JWT_SECRETO = process.env.JWT_SECRETO ?? 'secreto-para-pruebas-e2e-no-usar-en-produccion';
-    process.env.RESEND_API_KEY = ''; // nunca se envían correos reales
-    process.env.LIMITE_LOGIN = '100000'; // la prueba inicia sesión decenas de veces desde un mismo cliente
-
-    // Se importa después de fijar el entorno: la configuración se lee al cargar el módulo.
-    const { AppModule } = await import('../src/app.module');
-    const { configurarApp } = await import('../src/configurar-app');
-    const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = modulo.createNestApplication();
-    configurarApp(app);
-    await app.init();
-
-    superToken = await iniciarSesion(SUPERADMIN.email, SUPERADMIN.clave);
-    a = await crearInstitucion(1);
-    b = await crearInstitucion(2);
+    app = await arrancarApp();
+    superToken = await iniciarSesion(app, SUPERADMIN.email, SUPERADMIN.clave);
+    a = await crearInstitucion(app, superToken, 1);
+    b = await crearInstitucion(app, superToken, 2);
   });
 
   afterAll(async () => {
@@ -208,7 +83,7 @@ describe('Aislamiento entre instituciones (e2e)', () => {
         .send({ claveNueva: 'ClaveNueva123' })
         .expect(404);
 
-      await iniciarSesion('estudiante1@e2e.test', CLAVE);
+      await iniciarSesion(app, 'estudiante1@e2e.test', CLAVE);
     });
   });
 

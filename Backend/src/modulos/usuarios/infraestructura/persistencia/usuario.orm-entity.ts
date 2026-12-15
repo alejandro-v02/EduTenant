@@ -1,6 +1,16 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
 import { TipoDocumento } from '../../../../compartido/tipos/tipo-documento.enum';
+import { InstitucionOrmEntity } from '../../../instituciones/infraestructura/persistencia/institucion.orm-entity';
 
 @Entity('usuarios')
 export class UsuarioOrmEntity {
@@ -61,4 +71,8 @@ export class UsuarioOrmEntity {
 
   @CreateDateColumn({ name: 'creado_en' })
   creadoEn: Date;
+
+  @ManyToOne(() => InstitucionOrmEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'institucion_id' })
+  institucion?: Relation<InstitucionOrmEntity>;
 }
