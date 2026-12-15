@@ -1,7 +1,10 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Res, UseGuards } from '@nestjs/common';
+import { Response } from 'express';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
+import { SesionesService } from '../../../autenticacion/aplicacion/sesiones.service';
+import { CookieDeSesion } from '../../../autenticacion/infraestructura/cookie/cookie-sesion';
 import { PerfilService } from '../../aplicacion/perfil.service';
 import { ActualizarPerfilDto } from '../dto/actualizar-perfil.dto';
 import { CambiarClaveDto } from '../dto/cambiar-clave.dto';
@@ -14,7 +17,11 @@ import { CambiarClaveDto } from '../dto/cambiar-clave.dto';
 @Controller('perfil')
 @UseGuards(JwtAuthGuard)
 export class PerfilController {
-  constructor(private readonly perfilService: PerfilService) {}
+  constructor(
+    private readonly perfilService: PerfilService,
+    private readonly sesionesService: SesionesService,
+    private readonly cookie: CookieDeSesion,
+  ) {}
 
   @Get()
   obtener(@UsuarioActual() usuario: UsuarioAutenticado) {
@@ -27,7 +34,14 @@ export class PerfilController {
   }
 
   @Patch('clave')
-  cambiarClave(@UsuarioActual() usuario: UsuarioAutenticado, @Body() dto: CambiarClaveDto) {
-    return this.perfilService.cambiarClave(usuario.id, dto.claveActual, dto.claveNueva);
+  async cambiarClave(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Body() dto: CambiarClaveDto,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const resultado = await this.perfilService.cambiarClave(usuario.id, dto.claveActual, dto.claveNueva);
+    // La sesión renovable anterior también quedó invalidada: se abre una nueva para este navegador.
+    this.cookie.escribir(respuesta, await this.sesionesService.abrir(usuario.id));
+    return resultado;
   }
 }

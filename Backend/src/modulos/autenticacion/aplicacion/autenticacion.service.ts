@@ -52,6 +52,11 @@ export class AutenticacionService {
       }
     }
 
+    return this.describirSesion(usuario);
+  }
+
+  /** Lo que recibe el cliente al entrar o al renovar: un token de acceso y sus datos. */
+  async describirSesion(usuario: Usuario): Promise<RespuestaLogin> {
     return {
       tokenAcceso: await this.emisorDeTokens.emitir(usuario),
       usuario: {

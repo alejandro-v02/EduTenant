@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { plainToInstance, Transform, Type } from 'class-transformer';
 import {
   IsEmail,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -28,6 +29,7 @@ const SECRETOS_DE_EJEMPLO = ['cambia-este-secreto-en-produccion', 'secreto-inseg
 
 const PUERTO = { message: 'debe ser un puerto válido (entero entre 1 y 65535)' };
 const LIMITE = { message: 'debe ser un número entero de intentos por minuto (1 o más)' };
+const DIAS_SESION = { message: 'debe ser un número de días entre 1 y 90' };
 const TEXTO = { message: 'no puede estar vacía' };
 
 /** Variables de entorno que lee la aplicación. Todas son opcionales: tienen valor por defecto. */
@@ -119,6 +121,17 @@ class VariablesDeEntorno {
   @Min(1, LIMITE)
   @Max(100000, LIMITE)
   LIMITE_RECUPERACION?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt(DIAS_SESION)
+  @Min(1, DIAS_SESION)
+  @Max(90, DIAS_SESION)
+  SESION_DIAS?: number;
+
+  @IsOptional()
+  @IsIn(['lax', 'strict', 'none'], { message: 'debe ser "lax", "strict" o "none"' })
+  COOKIE_SAMESITE?: string;
 
   @vacioEsNoDefinido()
   @IsOptional()

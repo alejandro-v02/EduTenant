@@ -85,7 +85,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 41. `fix: create institution and coordinator in one transaction`
 - [x] 42. `feat: block access for inactive institutions`
 - [x] 43. `feat: invalidate sessions after password change`
-- [ ] 44. `feat: add refresh tokens in http-only cookies`
+- [x] 44. `feat: add refresh tokens in http-only cookies`
 - [ ] 45. `feat: restore session on page reload`
 
 ## Fase 4: Gestión completa

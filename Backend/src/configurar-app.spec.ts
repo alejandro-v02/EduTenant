@@ -115,14 +115,14 @@ describe('configurarApp', () => {
       expect(respuesta.headers['access-control-allow-origin']).toBeUndefined();
     });
 
-    it('nunca responde con un comodín ni habilita credenciales', async () => {
+    it('admite credenciales para el origen autorizado, sin usar nunca un comodín', async () => {
       const permitido = await http().get('/api/prueba').set('Origin', FRONTEND);
       const intruso = await http().get('/api/prueba').set('Origin', INTRUSO);
 
-      for (const respuesta of [permitido, intruso]) {
-        expect(respuesta.headers['access-control-allow-origin']).not.toBe('*');
-        expect(respuesta.headers['access-control-allow-credentials']).toBeUndefined();
-      }
+      expect(permitido.headers['access-control-allow-credentials']).toBe('true');
+      expect(permitido.headers['access-control-allow-origin']).toBe(FRONTEND);
+      // Sin Allow-Origin el navegador descarta la respuesta, lleve o no la cabecera de credenciales.
+      expect(intruso.headers['access-control-allow-origin']).toBeUndefined();
     });
 
     it('atiende normalmente las peticiones sin origen (herramientas y servidores)', async () => {

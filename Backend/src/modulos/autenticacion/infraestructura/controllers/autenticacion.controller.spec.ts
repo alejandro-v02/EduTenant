@@ -6,16 +6,20 @@ import { LimitadorModule } from '../../../../compartido/limitador/limitador.modu
 import { configurarApp } from '../../../../configurar-app';
 import { crearDoble } from '../../../../pruebas/dobles';
 import { AutenticacionService } from '../../aplicacion/autenticacion.service';
+import { SesionesService } from '../../aplicacion/sesiones.service';
+import { CookieDeSesion } from '../cookie/cookie-sesion';
 import { AutenticacionController } from './autenticacion.controller';
 
 const MENSAJE_LIMITE = 'Demasiados intentos. Espera un momento antes de volver a intentarlo.';
 const LIMITE_LOGIN = 3;
 const LIMITE_RECUPERACION = 2;
-const VENTANA_MS = 600;
+// Ventana amplia: ningún intento debe caducar mientras corre la prueba, por lenta que vaya la máquina.
+const VENTANA_MS = 60_000;
 
 describe('AutenticacionController: límite de intentos', () => {
   let app: INestApplication;
   let servicio: jest.Mocked<AutenticacionService>;
+  let sesiones: jest.Mocked<SesionesService>;
 
   const http = () => request(app.getHttpServer());
   const login = () => http().post('/api/autenticacion/login').send({ email: 'ana@prueba.test', clave: 'Clave12345' });
@@ -23,9 +27,11 @@ describe('AutenticacionController: límite de intentos', () => {
   const restablecer = () =>
     http().post('/api/autenticacion/restablecer-clave').send({ token: 'abc', claveNueva: 'Nueva12345' });
 
-  beforeEach(async () => {
+  async function arrancar(ventanaMs: number): Promise<void> {
     servicio = crearDoble<AutenticacionService>('iniciarSesion', 'solicitarRecuperacion', 'restablecerConToken');
-    servicio.iniciarSesion.mockResolvedValue({ tokenAcceso: 'token', usuario: {} } as never);
+    servicio.iniciarSesion.mockResolvedValue({ tokenAcceso: 'token', usuario: { id: 'usuario-1' } } as never);
+    sesiones = crearDoble<SesionesService>('abrir');
+    sesiones.abrir.mockResolvedValue({ token: 'refresco', expiraEn: new Date(Date.now() + 60_000) });
 
     const modulo = await Test.createTestingModule({
       imports: [
@@ -35,19 +41,26 @@ describe('AutenticacionController: límite de intentos', () => {
           load: [
             () => ({
               cors: { origenes: ['http://localhost:5173'] },
-              limites: { ventanaMs: VENTANA_MS, login: LIMITE_LOGIN, recuperacion: LIMITE_RECUPERACION },
+              sesion: { sameSite: 'lax', soloHttps: false },
+              limites: { ventanaMs, login: LIMITE_LOGIN, recuperacion: LIMITE_RECUPERACION },
             }),
           ],
         }),
         LimitadorModule,
       ],
       controllers: [AutenticacionController],
-      providers: [{ provide: AutenticacionService, useValue: servicio }],
+      providers: [
+        { provide: AutenticacionService, useValue: servicio },
+        { provide: SesionesService, useValue: sesiones },
+        CookieDeSesion,
+      ],
     }).compile();
     app = modulo.createNestApplication();
     configurarApp(app);
     await app.init();
-  });
+  }
+
+  beforeEach(() => arrancar(VENTANA_MS));
 
   afterEach(async () => {
     await app.close();
@@ -109,15 +122,18 @@ describe('AutenticacionController: límite de intentos', () => {
   });
 
   it('vuelve a permitir intentos cuando termina la ventana de tiempo', async () => {
+    const ventanaCorta = 3000;
+    await app.close();
+    await arrancar(ventanaCorta);
     for (let intento = 0; intento < LIMITE_LOGIN; intento++) {
       await login();
     }
     await login().expect(429);
 
-    await new Promise((resolver) => setTimeout(resolver, VENTANA_MS + 300));
+    await new Promise((resolver) => setTimeout(resolver, ventanaCorta + 500));
 
     await login().expect(200);
-  });
+  }, 20_000);
 
   it('un cuerpo inválido también gasta intentos', async () => {
     for (let intento = 0; intento < LIMITE_LOGIN; intento++) {

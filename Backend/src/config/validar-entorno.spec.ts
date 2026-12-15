@@ -169,6 +169,26 @@ describe('validarEntorno', () => {
     });
   });
 
+  describe('sesiones renovables', () => {
+    it.each([
+      { SESION_DIAS: '1' },
+      { SESION_DIAS: '90' },
+      { COOKIE_SAMESITE: 'lax' },
+      { COOKIE_SAMESITE: 'strict' },
+      { COOKIE_SAMESITE: 'none' },
+    ])('acepta %o', (entorno) => {
+      expect(errorDe(entorno)).toBeNull();
+    });
+
+    it.each(['0', '91', '1.5', 'siete'])('rechaza SESION_DIAS="%s"', (valor) => {
+      expect(errorDe({ SESION_DIAS: valor })).toContain('SESION_DIAS: ');
+    });
+
+    it('rechaza una política de cookie desconocida', () => {
+      expect(errorDe({ COOKIE_SAMESITE: 'todo' })).toContain('COOKIE_SAMESITE: debe ser');
+    });
+  });
+
   describe('CORS_ORIGENES', () => {
     it.each([
       'https://skolar.ejemplo.com',

@@ -31,6 +31,10 @@ Desde un navegador, sólo puede llamar a la API el origen de `FRONTEND_URL`; par
 
 El inicio de sesión (`LIMITE_LOGIN`, 10 por minuto) y la recuperación de contraseña (`LIMITE_RECUPERACION`, 5 por minuto) limitan los intentos por cliente y responden `429` con la cabecera `Retry-After`. El cliente se identifica por su IP: detrás de un proxy inverso hay que configurar `trust proxy`, o todos los usuarios compartirían el mismo contador (se explicará en la guía de despliegue).
 
+## Sesiones
+
+El login entrega un token de acceso (cabecera `Authorization`) y una cookie `httpOnly` para renovarlo con `POST /api/autenticacion/refrescar`, sin volver a pedir la contraseña, durante `SESION_DIAS` (7). Cada renovación cambia la cookie; reutilizar una antigua cierra todas las sesiones del usuario. `POST /api/autenticacion/cerrar-sesion` la revoca, y cambiar o restablecer la contraseña invalida todos los tokens anteriores.
+
 La API queda expuesta bajo el prefijo `/api` (ej. `http://localhost:3000/api/autenticacion/login`).
 
 ### Superadministrador inicial

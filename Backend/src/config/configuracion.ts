@@ -29,6 +29,12 @@ export default () => ({
     email: process.env.SUPERADMIN_EMAIL,
     clave: process.env.SUPERADMIN_CLAVE,
   },
+  sesion: {
+    // Días que una sesión puede renovarse sin volver a escribir la contraseña.
+    dias: parseInt(process.env.SESION_DIAS ?? '7', 10),
+    sameSite: process.env.COOKIE_SAMESITE ?? 'lax',
+    soloHttps: process.env.NODE_ENV === 'production',
+  },
   limites: {
     // Intentos permitidos por cliente en cada ventana de tiempo.
     ventanaMs: 60_000,

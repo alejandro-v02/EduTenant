@@ -16,9 +16,10 @@ export function configurarApp(app: INestApplication): void {
     },
   );
 
-  // Sólo el frontend autorizado puede llamar a la API desde un navegador. La sesión viaja en la
-  // cabecera Authorization (no en cookies), así que no se habilitan credenciales.
+  // Sólo el frontend autorizado puede llamar a la API desde un navegador. Se admiten credenciales
+  // porque la renovación de sesión usa una cookie; por eso la lista de orígenes es explícita.
   app.enableCors({
+    credentials: true,
     origin: app.get(ConfigService).getOrThrow<string[]>('cors.origenes'),
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
