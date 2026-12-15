@@ -18,7 +18,10 @@ cp .env.example .env   # y ajusta valores si hace falta
 # 3. Dependencias
 npm install
 
-# 4. Arrancar en desarrollo (sincroniza el esquema automáticamente)
+# 4. Crear o actualizar las tablas
+npm run migration:run
+
+# 5. Arrancar en desarrollo
 npm run start:dev
 ```
 
@@ -112,4 +115,6 @@ npm run migration:run:prod                  # aplica las migraciones desde el c�
 
 Cuando cambies una entidad (`*.orm-entity.ts`), genera la migración correspondiente y súbela junto con el cambio. La integración continua aplica las migraciones sobre una base vacía y ejecuta `migration:check`, así que un cambio de entidad sin migración no pasa.
 
-> Por ahora la aplicación sigue sincronizando el esquema automáticamente al arrancar (`synchronize: true` en `src/app.module.ts`); eso se desactiva en el siguiente cambio, y entonces las migraciones serán la única forma de crear las tablas.
+La aplicación **no** modifica el esquema al arrancar: hay que ejecutar `npm run migration:run` en una instalación nueva y después de cada actualización.
+
+Si tu base de datos la creó una versión anterior (cuando el esquema se sincronizaba solo), ejecuta `npm run migration:run` igual: la migración inicial detecta las tablas existentes, no toca los datos y aplica sólo lo que falta.

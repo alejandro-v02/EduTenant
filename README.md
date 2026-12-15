@@ -37,6 +37,7 @@ cd Backend
 cp .env.example .env
 docker compose up -d
 npm ci
+npm run migration:run
 npm run start:dev
 ```
 

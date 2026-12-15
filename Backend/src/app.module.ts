@@ -32,9 +32,9 @@ import { NotificacionesModule } from './modulos/notificaciones/notificaciones.mo
         password: configService.get<string>('baseDeDatos.clave'),
         database: configService.get<string>('baseDeDatos.nombre'),
         entities: [__dirname + '/**/*.orm-entity{.ts,.js}'],
-        // Cómodo en desarrollo; en producción usar las migraciones
-        // (npm run migration:run) y dejar esto en false.
-        synchronize: true,
+        // El esquema sólo cambia con migraciones (npm run migration:run): sincronizarlo al
+        // arrancar podría alterar o borrar datos sin que nadie lo haya revisado.
+        synchronize: false,
       }),
     }),
     AutenticacionModule,

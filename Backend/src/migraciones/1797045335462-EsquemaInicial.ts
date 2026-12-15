@@ -1,9 +1,27 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
+const TABLAS = [
+  'usuarios',
+  'instituciones',
+  'cursos',
+  'matriculas',
+  'asistencias',
+  'notas',
+  'materiales',
+  'notificaciones',
+];
+
 export class EsquemaInicial1797045335462 implements MigrationInterface {
   name = 'EsquemaInicial1797045335462';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // Las bases creadas antes de las migraciones (con synchronize) ya tienen este esquema:
+    // se registra como aplicada sin tocar sus datos.
+    const existentes = await Promise.all(TABLAS.map((tabla) => queryRunner.hasTable(tabla)));
+    if (existentes.every(Boolean)) {
+      return;
+    }
+
     // Proporciona uuid_generate_v4(), que usan las claves primarias.
     await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
     await queryRunner.query(

@@ -30,4 +30,14 @@ export async function prepararBaseDeDatos(): Promise<void> {
   } finally {
     await cliente.end();
   }
+
+  // El esquema se crea con las migraciones, igual que en producción. Se importa aquí
+  // porque la configuración lee DB_NOMBRE al cargarse.
+  const { default: origenDeDatos } = await import('../src/config/typeorm.config');
+  await origenDeDatos.initialize();
+  try {
+    await origenDeDatos.runMigrations();
+  } finally {
+    await origenDeDatos.destroy();
+  }
 }
