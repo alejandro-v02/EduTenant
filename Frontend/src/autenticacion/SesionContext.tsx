@@ -43,6 +43,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     setUsuario((previo) => (previo ? { ...previo, ...cambios } : previo));
   }, []);
 
+  const actualizarToken = useCallback((nuevo: string) => {
+    setToken(nuevo);
+    establecerToken(nuevo);
+  }, []);
+
   const valor = useMemo<SesionContextValor>(
     () => ({
       usuario,
@@ -53,8 +58,9 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       actualizarUsuarioSesion,
+      actualizarToken,
     }),
-    [usuario, token, cargando, login, logout, actualizarUsuarioSesion],
+    [usuario, token, cargando, login, logout, actualizarUsuarioSesion, actualizarToken],
   );
 
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;

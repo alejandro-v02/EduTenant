@@ -93,7 +93,11 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
   }
 
   async actualizarPasswordHash(id: string, passwordHash: string): Promise<void> {
-    const resultado = await this.repositorio.update({ id }, { passwordHash });
+    // La nueva contraseña y el fin de las sesiones anteriores se escriben en la misma sentencia.
+    const resultado = await this.repositorio.update(
+      { id },
+      { passwordHash, versionSesion: () => 'version_sesion + 1' },
+    );
     if (resultado.affected === 0) {
       throw new NotFoundException('Usuario no encontrado');
     }
@@ -156,6 +160,7 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
       entidad.municipio,
       entidad.fechaNacimiento ? new Date(entidad.fechaNacimiento) : null,
       entidad.creadoEn,
+      entidad.versionSesion,
     );
   }
 }

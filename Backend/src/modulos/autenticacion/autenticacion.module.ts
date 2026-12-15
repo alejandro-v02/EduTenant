@@ -7,6 +7,7 @@ import { CorreoModule } from '../correo/correo.module';
 import { InstitucionesModule } from '../instituciones/instituciones.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionService } from './aplicacion/autenticacion.service';
+import { EmisorDeTokens } from './aplicacion/emisor-tokens';
 import { AutenticacionController } from './infraestructura/controllers/autenticacion.controller';
 import { JwtStrategy } from './infraestructura/estrategias/jwt.strategy';
 
@@ -27,6 +28,7 @@ import { JwtStrategy } from './infraestructura/estrategias/jwt.strategy';
     }),
   ],
   controllers: [AutenticacionController],
-  providers: [AutenticacionService, JwtStrategy],
+  providers: [AutenticacionService, EmisorDeTokens, JwtStrategy],
+  exports: [EmisorDeTokens],
 })
 export class AutenticacionModule {}

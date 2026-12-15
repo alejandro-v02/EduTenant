@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
@@ -27,8 +27,7 @@ export class PerfilController {
   }
 
   @Patch('clave')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async cambiarClave(@UsuarioActual() usuario: UsuarioAutenticado, @Body() dto: CambiarClaveDto): Promise<void> {
-    await this.perfilService.cambiarClave(usuario.id, dto.claveActual, dto.claveNueva);
+  cambiarClave(@UsuarioActual() usuario: UsuarioAutenticado, @Body() dto: CambiarClaveDto) {
+    return this.perfilService.cambiarClave(usuario.id, dto.claveActual, dto.claveNueva);
   }
 }

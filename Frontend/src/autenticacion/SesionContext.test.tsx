@@ -120,6 +120,20 @@ describe('SesionProvider', () => {
     expect(result.current.token).toBe('token-abc');
   });
 
+  it('reemplaza el token sin perder la sesión cuando la API entrega uno nuevo', async () => {
+    vi.mocked(iniciarSesion).mockResolvedValue(respuesta);
+    const { result } = renderizarSesion();
+    await act(async () => {
+      await result.current.login('ana@prueba.test', 'Clave12345');
+    });
+
+    act(() => result.current.actualizarToken('token-nuevo'));
+
+    expect(result.current.token).toBe('token-nuevo');
+    expect(obtenerToken()).toBe('token-nuevo');
+    expect(result.current.usuario).toEqual(usuario);
+  });
+
   it('no inventa una sesión al actualizar el usuario si nadie ha iniciado sesión', () => {
     const { result } = renderizarSesion();
 

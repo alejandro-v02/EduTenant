@@ -69,6 +69,10 @@ export class UsuarioOrmEntity {
   @Column({ name: 'token_recuperacion_expira', type: 'timestamptz', nullable: true })
   tokenRecuperacionExpira: Date | null;
 
+  /** Aumenta con cada cambio de contraseña e invalida los tokens emitidos antes. */
+  @Column({ name: 'version_sesion', type: 'integer', default: 0 })
+  versionSesion: number;
+
   @CreateDateColumn({ name: 'creado_en' })
   creadoEn: Date;
 

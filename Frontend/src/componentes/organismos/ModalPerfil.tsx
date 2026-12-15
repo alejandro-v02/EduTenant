@@ -181,6 +181,7 @@ function SeccionCambiarClave() {
 }
 
 function FormularioCambiarClave() {
+  const { actualizarToken } = useSesion();
   const [valores, setValores] = useState(VALORES_CLAVE_INICIALES);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -200,7 +201,8 @@ function FormularioCambiarClave() {
 
     setEnviando(true);
     try {
-      await cambiarMiClave(valores.claveActual, valores.claveNueva);
+      const { tokenAcceso } = await cambiarMiClave(valores.claveActual, valores.claveNueva);
+      actualizarToken(tokenAcceso);
       notificar('exito', 'Contraseña actualizada correctamente.');
       setValores(VALORES_CLAVE_INICIALES);
     } catch (err) {

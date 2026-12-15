@@ -10,6 +10,9 @@ export function actualizarMiPerfil(datos: DatosActualizarPerfil): Promise<Usuari
   return clienteApi.patch<Usuario>('/perfil', datos).then((r) => r.data);
 }
 
-export function cambiarMiClave(claveActual: string, claveNueva: string): Promise<void> {
-  return clienteApi.patch('/perfil/clave', { claveActual, claveNueva }).then(() => undefined);
+/** Devuelve el token nuevo: el cambio invalida todos los anteriores, incluido el actual. */
+export function cambiarMiClave(claveActual: string, claveNueva: string): Promise<{ tokenAcceso: string }> {
+  return clienteApi
+    .patch<{ tokenAcceso: string }>('/perfil/clave', { claveActual, claveNueva })
+    .then((r) => r.data);
 }

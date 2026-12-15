@@ -1,13 +1,12 @@
 import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { JwtPayload } from '../../../compartido/tipos/jwt-payload.interface';
 import { RolUsuario } from '../../../compartido/tipos/rol.enum';
 import { CorreoService } from '../../correo/aplicacion/correo.service';
 import { InstitucionRepositorio } from '../../instituciones/dominio/institucion.repositorio';
 import { Usuario } from '../../usuarios/dominio/usuario.entity';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
+import { EmisorDeTokens } from './emisor-tokens';
 
 const DURACION_TOKEN_RECUPERACION_MS = 30 * 60 * 1000;
 
@@ -28,7 +27,7 @@ interface RespuestaLogin {
 export class AutenticacionService {
   constructor(
     private readonly usuarioRepositorio: UsuarioRepositorio,
-    private readonly jwtService: JwtService,
+    private readonly emisorDeTokens: EmisorDeTokens,
     private readonly correoService: CorreoService,
     private readonly institucionRepositorio: InstitucionRepositorio,
   ) {}
@@ -53,14 +52,8 @@ export class AutenticacionService {
       }
     }
 
-    const payload: JwtPayload = {
-      sub: usuario.id,
-      institucionId: usuario.institucionId,
-      rol: usuario.rol,
-    };
-
     return {
-      tokenAcceso: await this.jwtService.signAsync(payload),
+      tokenAcceso: await this.emisorDeTokens.emitir(usuario),
       usuario: {
         id: usuario.id,
         nombre: usuario.nombre,

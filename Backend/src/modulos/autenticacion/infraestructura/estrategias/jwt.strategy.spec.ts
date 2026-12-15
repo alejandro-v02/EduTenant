@@ -41,6 +41,14 @@ describe('JwtStrategy', () => {
     await expect(estrategia.validate(PAYLOAD)).rejects.toThrow(UnauthorizedException);
   });
 
+  it('rechaza los tokens firmados antes del último cambio de contraseña', async () => {
+    usuarios.buscarPorId.mockResolvedValue(crearUsuario({ versionSesion: 2 }));
+
+    await expect(estrategia.validate({ ...PAYLOAD, version: 1 })).rejects.toThrow('La sesión ya no es válida');
+    await expect(estrategia.validate(PAYLOAD)).rejects.toThrow(UnauthorizedException);
+    await expect(estrategia.validate({ ...PAYLOAD, version: 2 })).resolves.toMatchObject({ id: 'usuario-1' });
+  });
+
   it('rechaza el token si la institución está inactiva', async () => {
     instituciones.buscarPorId.mockResolvedValue({ activo: false } as never);
 

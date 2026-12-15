@@ -55,6 +55,29 @@ describe('Integridad de los datos (e2e)', () => {
     await entrar().expect(200);
   });
 
+  it('cambiar la contraseña invalida los tokens anteriores y entrega uno nuevo', async () => {
+    const anterior = institucion.estudiante.token;
+    const correo = 'estudiante1@e2e.test';
+
+    const { body } = await http()
+      .patch('/api/perfil/clave')
+      .set(con(anterior))
+      .send({ claveActual: 'Clave12345', claveNueva: 'Nueva123456' })
+      .expect(200);
+
+    await http().get('/api/perfil').set(con(anterior)).expect(401);
+    await http().get('/api/perfil').set(con(body.tokenAcceso)).expect(200);
+
+    // El restablecimiento por parte del coordinador también cierra la sesión del estudiante.
+    await http()
+      .patch(`/api/usuarios/${institucion.estudiante.id}/clave`)
+      .set(con(institucion.coordinador.token))
+      .send({ claveNueva: 'Clave12345' })
+      .expect(204);
+    await http().get('/api/perfil').set(con(body.tokenAcceso)).expect(401);
+    institucion.estudiante.token = await iniciarSesion(app, correo);
+  });
+
   it('no deja borrar un curso que ya tiene notas o asistencia', async () => {
     const auth = con(institucion.coordinador.token);
 

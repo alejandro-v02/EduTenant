@@ -10,6 +10,7 @@ export interface SesionContextValor {
   login: (email: string, clave: string) => Promise<UsuarioSesion>;
   logout: () => void;
   actualizarUsuarioSesion: (cambios: Partial<UsuarioSesion>) => void;
+  actualizarToken: (token: string) => void;
 }
 
 /**

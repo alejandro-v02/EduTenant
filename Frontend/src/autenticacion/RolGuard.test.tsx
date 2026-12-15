@@ -24,6 +24,7 @@ function sesionDe(rol: Rol | null) {
     login: vi.fn(),
     logout: vi.fn(),
     actualizarUsuarioSesion: vi.fn(),
+    actualizarToken: vi.fn(),
   };
 }
 

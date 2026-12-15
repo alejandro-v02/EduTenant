@@ -31,6 +31,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('El usuario no existe o está inactivo');
     }
 
+    // Los tokens anteriores al versionado no traen versión y equivalen a la inicial.
+    if ((payload.version ?? 0) !== usuario.versionSesion) {
+      throw new UnauthorizedException('La sesión ya no es válida. Vuelve a iniciar sesión.');
+    }
+
     // Las sesiones abiertas también se cortan al desactivar la institución.
     if (usuario.institucionId) {
       const institucion = await this.institucionRepositorio.buscarPorId(usuario.institucionId);

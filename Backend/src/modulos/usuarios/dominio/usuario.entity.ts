@@ -20,6 +20,7 @@ export class Usuario {
     public municipio: string | null = null,
     public fechaNacimiento: Date | null = null,
     public readonly creadoEn: Date | null = null,
+    public versionSesion: number = 0,
   ) {}
 
   esSuperadministrador(): boolean {

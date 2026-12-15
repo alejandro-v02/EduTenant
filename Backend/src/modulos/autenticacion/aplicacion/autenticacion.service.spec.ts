@@ -9,6 +9,7 @@ import { CorreoService } from '../../correo/aplicacion/correo.service';
 import { InstitucionRepositorio } from '../../instituciones/dominio/institucion.repositorio';
 import { UsuarioRepositorio } from '../../usuarios/dominio/usuario.repositorio';
 import { AutenticacionService } from './autenticacion.service';
+import { EmisorDeTokens } from './emisor-tokens';
 
 const CLAVE = 'Clave12345';
 // Coste mínimo de bcrypt: suficiente para las pruebas y mucho más rápido.
@@ -33,7 +34,7 @@ describe('AutenticacionService', () => {
     correo = { enviarRecuperacionClave: jest.fn() } as unknown as jest.Mocked<CorreoService>;
     instituciones = crearDoble<InstitucionRepositorio>('buscarPorId');
     instituciones.buscarPorId.mockResolvedValue({ activo: true } as never);
-    servicio = new AutenticacionService(repositorio, jwtService, correo, instituciones);
+    servicio = new AutenticacionService(repositorio, new EmisorDeTokens(jwtService), correo, instituciones);
   });
 
   describe('iniciarSesion', () => {
