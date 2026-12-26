@@ -27,3 +27,18 @@ export function listarEstudiantes(): Promise<Usuario[]> {
 export function restablecerClave(usuarioId: string, claveNueva: string): Promise<void> {
   return clienteApi.patch(`/usuarios/${usuarioId}/clave`, { claveNueva }).then(() => undefined);
 }
+
+export interface DatosEdicionUsuario {
+  nombre?: string;
+  apellido?: string;
+  email?: string;
+  telefono?: string;
+}
+
+export function actualizarUsuario(usuarioId: string, datos: DatosEdicionUsuario): Promise<Usuario> {
+  return clienteApi.patch<Usuario>(`/usuarios/${usuarioId}`, datos).then((r) => r.data);
+}
+
+export function cambiarEstadoUsuario(usuarioId: string, activo: boolean): Promise<Usuario> {
+  return clienteApi.patch<Usuario>(`/usuarios/${usuarioId}/activo`, { activo }).then((r) => r.data);
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { KeyRound, Plus } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Power } from 'lucide-react';
 import { Badge } from '../../componentes/atomos/Badge';
 import { Boton } from '../../componentes/atomos/Boton';
 import { Input } from '../../componentes/atomos/Input';
@@ -14,6 +14,8 @@ import { Tarjeta } from '../../componentes/organismos/Tarjeta';
 import { usePeticion } from '../../hooks/usePeticion';
 import { extraerMensajeError } from '../../servicios/clienteApi';
 import {
+  actualizarUsuario,
+  cambiarEstadoUsuario,
   crearEstudiante,
   crearProfesor,
   listarEstudiantes,
@@ -67,7 +69,11 @@ function ModalNuevoUsuario({ tipo, crear, onCerrar, onCreado }: ModalNuevoUsuari
       <form className="formulario" onSubmit={manejarEnvio}>
         {error && <Alerta tipo="error" mensaje={error} />}
         <CampoFormulario etiqueta="Nombre">
-          <Input value={valores.nombre} onChange={(e) => setValores((v) => ({ ...v, nombre: e.target.value }))} required />
+          <Input
+            value={valores.nombre}
+            onChange={(e) => setValores((v) => ({ ...v, nombre: e.target.value }))}
+            required
+          />
         </CampoFormulario>
         <CampoFormulario etiqueta="Email">
           <Input
@@ -91,6 +97,89 @@ function ModalNuevoUsuario({ tipo, crear, onCerrar, onCreado }: ModalNuevoUsuari
           </Boton>
           <Boton type="submit" cargando={enviando}>
             Crear
+          </Boton>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+interface ModalEditarUsuarioProps {
+  usuario: Usuario;
+  onCerrar: () => void;
+  onGuardado: () => void;
+}
+
+function ModalEditarUsuario({ usuario, onCerrar, onGuardado }: ModalEditarUsuarioProps) {
+  const [valores, setValores] = useState({
+    nombre: usuario.nombre,
+    apellido: usuario.apellido ?? '',
+    email: usuario.email,
+    telefono: usuario.telefono ?? '',
+  });
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function manejarEnvio(evento: FormEvent) {
+    evento.preventDefault();
+    setError(null);
+
+    if (valores.nombre.trim().length < 2 || !valores.email.trim()) {
+      setError('El nombre requiere al menos 2 caracteres y el email es obligatorio.');
+      return;
+    }
+
+    // Sólo se envía lo que el servidor acepta vacío o con un mínimo de caracteres.
+    const datos = {
+      nombre: valores.nombre.trim(),
+      email: valores.email.trim(),
+      ...(valores.apellido.trim().length >= 2 && { apellido: valores.apellido.trim() }),
+      ...(valores.telefono.trim().length >= 7 && { telefono: valores.telefono.trim() }),
+    };
+
+    setEnviando(true);
+    try {
+      await actualizarUsuario(usuario.id, datos);
+      notificar('exito', 'Usuario actualizado correctamente.');
+      onGuardado();
+    } catch (err) {
+      setError(extraerMensajeError(err, 'No se pudo actualizar el usuario.'));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Modal titulo={`Editar a ${nombreCompleto(usuario)}`} onCerrar={onCerrar}>
+      <form className="formulario" onSubmit={manejarEnvio}>
+        {error && <Alerta tipo="error" mensaje={error} />}
+        <CampoFormulario etiqueta="Nombre">
+          <Input
+            value={valores.nombre}
+            onChange={(e) => setValores((v) => ({ ...v, nombre: e.target.value }))}
+            required
+          />
+        </CampoFormulario>
+        <CampoFormulario etiqueta="Apellido">
+          <Input value={valores.apellido} onChange={(e) => setValores((v) => ({ ...v, apellido: e.target.value }))} />
+        </CampoFormulario>
+        <CampoFormulario etiqueta="Email">
+          <Input
+            type="email"
+            value={valores.email}
+            onChange={(e) => setValores((v) => ({ ...v, email: e.target.value }))}
+            required
+          />
+        </CampoFormulario>
+        <CampoFormulario etiqueta="Teléfono">
+          <Input value={valores.telefono} onChange={(e) => setValores((v) => ({ ...v, telefono: e.target.value }))} />
+        </CampoFormulario>
+        <div className="formulario__acciones">
+          <Boton type="button" variante="secundario" onClick={onCerrar}>
+            Cancelar
+          </Boton>
+          <Boton type="submit" cargando={enviando}>
+            Guardar cambios
           </Boton>
         </div>
       </form>
@@ -154,6 +243,7 @@ export default function GestionUsuarios() {
   const estudiantes = usePeticion(listarEstudiantes);
   const [modalAbierto, setModalAbierto] = useState<TipoUsuario | null>(null);
   const [usuarioParaClave, setUsuarioParaClave] = useState<Usuario | null>(null);
+  const [usuarioParaEditar, setUsuarioParaEditar] = useState<Usuario | null>(null);
 
   function cerrarYRecargar(tipo: TipoUsuario) {
     setModalAbierto(null);
@@ -161,9 +251,27 @@ export default function GestionUsuarios() {
     else estudiantes.recargar();
   }
 
+  async function alternarEstado(usuario: Usuario) {
+    const desactivar = usuario.activo;
+    const accion = desactivar ? 'desactivar' : 'activar';
+    if (desactivar && !confirm(`¿Desactivar a ${nombreCompleto(usuario)}? No podrá iniciar sesión.`)) return;
+    try {
+      await cambiarEstadoUsuario(usuario.id, !desactivar);
+      notificar('exito', desactivar ? 'Usuario desactivado.' : 'Usuario activado.');
+      if (usuario.rol === 'profesor') profesores.recargar();
+      else estudiantes.recargar();
+    } catch (err) {
+      notificar('error', extraerMensajeError(err, `No se pudo ${accion} al usuario.`));
+    }
+  }
+
   const columnas: ColumnaTabla<Usuario>[] = [
     { encabezado: 'Nombre', render: (u) => nombreCompleto(u) },
     { encabezado: 'Email', render: (u) => u.email },
+    {
+      encabezado: 'Estado',
+      render: (u) => <Badge tono={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</Badge>,
+    },
     {
       encabezado: 'Perfil',
       render: (u) =>
@@ -172,10 +280,23 @@ export default function GestionUsuarios() {
     {
       encabezado: 'Acciones',
       render: (u) => (
-        <button className="enlace-accion" onClick={() => setUsuarioParaClave(u)}>
-          <KeyRound size={13} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
-          Restablecer clave
-        </button>
+        <div className="acciones-fila">
+          <button className="enlace-accion" onClick={() => setUsuarioParaEditar(u)}>
+            <Pencil size={13} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+            Editar
+          </button>
+          <button className="enlace-accion" onClick={() => setUsuarioParaClave(u)}>
+            <KeyRound size={13} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+            Restablecer clave
+          </button>
+          <button
+            className={`enlace-accion ${u.activo ? 'enlace-accion--peligro' : ''}`}
+            onClick={() => alternarEstado(u)}
+          >
+            <Power size={13} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+            {u.activo ? 'Desactivar' : 'Activar'}
+          </button>
+        </div>
       ),
     },
   ];
@@ -228,6 +349,18 @@ export default function GestionUsuarios() {
           crear={crearEstudiante}
           onCerrar={() => setModalAbierto(null)}
           onCreado={() => cerrarYRecargar('estudiante')}
+        />
+      )}
+      {usuarioParaEditar && (
+        <ModalEditarUsuario
+          usuario={usuarioParaEditar}
+          onCerrar={() => setUsuarioParaEditar(null)}
+          onGuardado={() => {
+            const rol = usuarioParaEditar.rol;
+            setUsuarioParaEditar(null);
+            if (rol === 'profesor') profesores.recargar();
+            else estudiantes.recargar();
+          }}
         />
       )}
       {usuarioParaClave && (
