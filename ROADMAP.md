@@ -93,7 +93,7 @@ Punto de partida: 20 commits en `main`. Esta hoja suma 94 commits, para un total
 - [x] 46. `feat: add user update endpoint`
 - [x] 47. `feat: add user activation endpoints`
 - [x] 48. `feat: edit and deactivate users from the web`
-- [ ] 49. `feat: add institution update and status endpoints`
+- [x] 49. `feat: add institution update and status endpoints`
 - [ ] 50. `feat: manage institutions from the superadmin panel`
 - [ ] 51. `feat: delete grades`
 - [ ] 52. `feat: add grade deletion to the gradebook`

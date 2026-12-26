@@ -93,6 +93,34 @@ describe('Integridad de los datos (e2e)', () => {
     await http().patch(`/api/usuarios/${institucion.coordinador.id}`).set(auth).send({ apellido: 'Otro' }).expect(403);
   });
 
+  it('el superadministrador edita y desactiva una institución; sus usuarios quedan sin acceso', async () => {
+    const ruta = `/api/superadministrador/instituciones/${institucion.id}`;
+    const entrar = () =>
+      http().post('/api/autenticacion/login').send({ email: 'coordinador1@e2e.test', clave: 'Clave12345' });
+
+    const editada = await http()
+      .patch(ruta)
+      .set(con(superToken))
+      .send({ plan: 'pro', telefono: '3999999999' })
+      .expect(200);
+    expect(editada.body).toMatchObject({ plan: 'pro', telefono: '3999999999', slug: 'colegio-1' });
+    await http().patch(ruta).set(con(superToken)).send({ slug: 'otro' }).expect(400);
+    await http().patch(ruta).set(con(institucion.coordinador.token)).send({ plan: 'gratis' }).expect(403);
+    await http().patch(`${ruta}/activo`).set(con(superToken)).send({ activo: 'no' }).expect(400);
+    await http()
+      .patch(`/api/superadministrador/instituciones/${institucion.id.replace(/.$/, '0')}`)
+      .set(con(superToken))
+      .send({ plan: 'x2' })
+      .expect(404);
+
+    await http().patch(`${ruta}/activo`).set(con(superToken)).send({ activo: false }).expect(200);
+    await http().get('/api/cursos').set(con(institucion.coordinador.token)).expect(401);
+    await entrar().expect(403);
+
+    await http().patch(`${ruta}/activo`).set(con(superToken)).send({ activo: true }).expect(200);
+    await entrar().expect(200);
+  });
+
   it('desactivar a un usuario corta su sesión y su ingreso, y reactivarlo los devuelve', async () => {
     const coordinador = con(institucion.coordinador.token);
     const ruta = `/api/usuarios/${institucion.profesor.id}/activo`;

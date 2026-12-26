@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { JwtAuthGuard } from '../../../../compartido/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../../compartido/guards/roles.guard';
 import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
 import { SuperadministradorService } from '../../aplicacion/superadministrador.service';
+import { ActualizarInstitucionAdminDto } from '../dto/actualizar-institucion-admin.dto';
+import { CambiarEstadoInstitucionDto } from '../dto/cambiar-estado-institucion.dto';
 import { CrearInstitucionDto } from '../dto/crear-institucion.dto';
 
 /**
@@ -24,6 +26,16 @@ export class SuperadministradorController {
   @Get('instituciones')
   listarInstituciones() {
     return this.superadministradorService.listarInstituciones();
+  }
+
+  @Patch('instituciones/:id')
+  actualizarInstitucion(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarInstitucionAdminDto) {
+    return this.superadministradorService.actualizarInstitucion(id, dto);
+  }
+
+  @Patch('instituciones/:id/activo')
+  cambiarEstadoInstitucion(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CambiarEstadoInstitucionDto) {
+    return this.superadministradorService.cambiarEstadoInstitucion(id, dto.activo);
   }
 
   @Get('instituciones/:id')

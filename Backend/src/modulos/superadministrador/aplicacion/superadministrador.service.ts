@@ -109,6 +109,29 @@ export class SuperadministradorService {
     });
   }
 
+  /** Edita los datos de cualquier institución. El slug no cambia: identifica a la institución. */
+  async actualizarInstitucion(
+    id: string,
+    cambios: Partial<Omit<Institucion, 'id' | 'slug' | 'activo'>>,
+  ): Promise<Institucion> {
+    await this.obtenerExistente(id);
+    return this.institucionRepositorio.actualizar(id, cambios);
+  }
+
+  /** Una institución inactiva no admite inicios de sesión y corta las sesiones abiertas; sus datos se conservan. */
+  async cambiarEstadoInstitucion(id: string, activo: boolean): Promise<Institucion> {
+    await this.obtenerExistente(id);
+    return this.institucionRepositorio.actualizar(id, { activo });
+  }
+
+  private async obtenerExistente(id: string): Promise<Institucion> {
+    const institucion = await this.institucionRepositorio.buscarPorId(id);
+    if (!institucion) {
+      throw new NotFoundException('Institución no encontrada');
+    }
+    return institucion;
+  }
+
   listarInstituciones(): Promise<Institucion[]> {
     return this.institucionRepositorio.listarTodas();
   }

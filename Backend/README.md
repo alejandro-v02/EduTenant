@@ -53,7 +53,7 @@ No existe un endpoint público para crear el primer superadministrador (sería u
 ## Módulos y endpoints principales
 
 - `autenticacion` — `POST /api/autenticacion/login`
-- `superadministrador` — `POST|GET /api/superadministrador/instituciones`
+- `superadministrador` — `POST|GET /api/superadministrador/instituciones`, `GET|PATCH /api/superadministrador/instituciones/:id`, `PATCH /api/superadministrador/instituciones/:id/activo`
 - `instituciones` — `GET|PATCH /api/instituciones/actual`
 - `usuarios` — `POST|GET /api/usuarios/profesores`, `POST|GET /api/usuarios/estudiantes`
 - `cursos` — `POST|GET /api/cursos`, `GET|PATCH|DELETE /api/cursos/:id`

@@ -40,7 +40,13 @@ describe('SuperadministradorService', () => {
   let servicio: SuperadministradorService;
 
   beforeEach(() => {
-    instituciones = crearDoble<InstitucionRepositorio>('crear', 'buscarPorSlug', 'buscarPorId', 'listarTodas');
+    instituciones = crearDoble<InstitucionRepositorio>(
+      'crear',
+      'buscarPorSlug',
+      'buscarPorId',
+      'listarTodas',
+      'actualizar',
+    );
     usuarios = crearDoble<UsuarioRepositorio>(
       'crear',
       'buscarPorEmail',
@@ -103,6 +109,33 @@ describe('SuperadministradorService', () => {
       enTransaccion.usuarios.crear.mockRejectedValue(new ConflictException('correo repetido'));
 
       await expect(servicio.crearInstitucionConCoordinador(DATOS)).rejects.toThrow('correo repetido');
+    });
+  });
+
+  describe('actualizarInstitucion y cambiarEstadoInstitucion', () => {
+    it('editan una institución existente', async () => {
+      instituciones.buscarPorId.mockResolvedValue({ id: 'i-1' } as never);
+      instituciones.actualizar.mockResolvedValue({ id: 'i-1', plan: 'pro' } as never);
+
+      await expect(servicio.actualizarInstitucion('i-1', { plan: 'pro' })).resolves.toMatchObject({ plan: 'pro' });
+      expect(instituciones.actualizar).toHaveBeenCalledWith('i-1', { plan: 'pro' });
+    });
+
+    it.each([true, false])('ponen activo=%s', async (activo) => {
+      instituciones.buscarPorId.mockResolvedValue({ id: 'i-1' } as never);
+      instituciones.actualizar.mockResolvedValue({ id: 'i-1', activo } as never);
+
+      await servicio.cambiarEstadoInstitucion('i-1', activo);
+
+      expect(instituciones.actualizar).toHaveBeenCalledWith('i-1', { activo });
+    });
+
+    it('responden que no existe sin escribir nada', async () => {
+      instituciones.buscarPorId.mockResolvedValue(null);
+
+      await expect(servicio.actualizarInstitucion('x', { plan: 'pro' })).rejects.toThrow(NotFoundException);
+      await expect(servicio.cambiarEstadoInstitucion('x', false)).rejects.toThrow(NotFoundException);
+      expect(instituciones.actualizar).not.toHaveBeenCalled();
     });
   });
 
