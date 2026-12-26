@@ -161,6 +161,7 @@ describe('Aislamiento entre instituciones (e2e)', () => {
       const auth = con(b.profesor.token);
 
       await http().patch(`/api/notas/${a.notaId}`).set(auth).send({ valor: 5 }).expect(404);
+      await http().delete(`/api/notas/${a.notaId}`).set(auth).expect(404);
       await http().delete(`/api/materiales/curso/${b.cursoId}/${a.materialId}`).set(auth).expect(404);
 
       const notas = await http().get(`/api/notas/curso/${a.cursoId}`).set(con(a.profesor.token)).expect(200);

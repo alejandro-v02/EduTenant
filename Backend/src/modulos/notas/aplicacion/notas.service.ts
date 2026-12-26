@@ -72,6 +72,16 @@ export class NotasService {
     return this.notaRepositorio.actualizar(id, institucionId, cambios);
   }
 
+  /** Sólo el profesor del curso puede borrar una nota; el estudiante no se entera por aviso. */
+  async eliminar(institucionId: string, profesorId: string, id: string): Promise<void> {
+    const nota = await this.notaRepositorio.buscarPorIdEnInstitucion(id, institucionId);
+    if (!nota) {
+      throw new NotFoundException('Nota no encontrada');
+    }
+    await this.validarCursoDelProfesor(institucionId, profesorId, nota.cursoId);
+    await this.notaRepositorio.eliminar(id, institucionId);
+  }
+
   async listarPorCurso(institucionId: string, cursoId: string, profesorId?: string): Promise<Nota[]> {
     const curso = await this.cursoRepositorio.buscarPorIdEnInstitucion(cursoId, institucionId);
     if (!curso) {

@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { InstitucionActual } from '../../../../compartido/decoradores/institucion-actual.decorator';
 import { Roles } from '../../../../compartido/decoradores/roles.decorator';
 import { UsuarioActual } from '../../../../compartido/decoradores/usuario-actual.decorator';
@@ -43,6 +55,17 @@ export class NotasController {
     @Body() dto: ActualizarNotaDto,
   ) {
     return this.notasService.actualizar(institucionId, usuario.id, id, dto);
+  }
+
+  @Delete(':id')
+  @Roles(RolUsuario.PROFESOR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminar(
+    @InstitucionActual() institucionId: string,
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.notasService.eliminar(institucionId, usuario.id, id);
   }
 
   @Get('curso/:cursoId')

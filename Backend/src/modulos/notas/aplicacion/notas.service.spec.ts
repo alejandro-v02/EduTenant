@@ -34,6 +34,7 @@ describe('NotasService', () => {
       'crear',
       'buscarPorIdEnInstitucion',
       'actualizar',
+      'eliminar',
       'listarPorCurso',
       'listarPorEstudiante',
     );
@@ -144,6 +145,30 @@ describe('NotasService', () => {
       await servicio.actualizar(INSTITUCION, 'profesor-1', 'nota-1', { descripcion: 'Taller 1 (revisado)' });
 
       expect(notas.actualizar).toHaveBeenCalledWith('nota-1', INSTITUCION, { descripcion: 'Taller 1 (revisado)' });
+    });
+  });
+
+  describe('eliminar', () => {
+    it('borra la nota del profesor del curso', async () => {
+      notas.buscarPorIdEnInstitucion.mockResolvedValue(notaGuardada());
+
+      await servicio.eliminar(INSTITUCION, 'profesor-1', 'nota-1');
+
+      expect(notas.eliminar).toHaveBeenCalledWith('nota-1', INSTITUCION);
+    });
+
+    it('responde que no existe cuando la nota no es de la institución', async () => {
+      notas.buscarPorIdEnInstitucion.mockResolvedValue(null);
+
+      await expect(servicio.eliminar(INSTITUCION, 'profesor-1', 'nota-1')).rejects.toThrow(NotFoundException);
+      expect(notas.eliminar).not.toHaveBeenCalled();
+    });
+
+    it('no deja que otro profesor la borre', async () => {
+      notas.buscarPorIdEnInstitucion.mockResolvedValue(notaGuardada());
+
+      await expect(servicio.eliminar(INSTITUCION, 'profesor-2', 'nota-1')).rejects.toThrow(ForbiddenException);
+      expect(notas.eliminar).not.toHaveBeenCalled();
     });
   });
 

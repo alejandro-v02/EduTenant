@@ -40,6 +40,13 @@ export class NotasRepositorioTypeOrm implements NotaRepositorio {
     return this.aDominio(guardada);
   }
 
+  async eliminar(id: string, institucionId: string): Promise<void> {
+    const resultado = await this.repositorio.delete({ id, institucionId });
+    if (resultado.affected === 0) {
+      throw new NotFoundException('Nota no encontrada');
+    }
+  }
+
   async listarPorCurso(institucionId: string, cursoId: string): Promise<Nota[]> {
     const encontradas = await this.repositorio.find({ where: { institucionId, cursoId } });
     return encontradas.map((entidad) => this.aDominio(entidad));

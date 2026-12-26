@@ -9,6 +9,7 @@ export abstract class NotaRepositorio {
     institucionId: string,
     cambios: Partial<Pick<Nota, 'valor' | 'descripcion'>>,
   ): Promise<Nota>;
+  abstract eliminar(id: string, institucionId: string): Promise<void>;
   abstract listarPorCurso(institucionId: string, cursoId: string): Promise<Nota[]>;
   abstract listarPorEstudiante(institucionId: string, estudianteId: string): Promise<Nota[]>;
 }

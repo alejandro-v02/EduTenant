@@ -121,6 +121,32 @@ describe('Integridad de los datos (e2e)', () => {
     await entrar().expect(200);
   });
 
+  it('el profesor del curso borra una nota; nadie más puede', async () => {
+    const nueva = await http()
+      .post('/api/notas')
+      .set(con(institucion.profesor.token))
+      .send({
+        cursoId: institucion.cursoId,
+        estudianteId: institucion.estudiante.id,
+        valor: 5,
+        descripcion: 'Borrable',
+        fecha: '2026-12-01',
+      })
+      .expect(201);
+    const ruta = `/api/notas/${nueva.body.id}`;
+
+    await http().delete(ruta).set(con(institucion.coordinador.token)).expect(403);
+    await http().delete(ruta).set(con(institucion.estudiante.token)).expect(403);
+    await http().delete(ruta).set(con(institucion.profesor.token)).expect(204);
+    await http().delete(ruta).set(con(institucion.profesor.token)).expect(404);
+
+    const { body } = await http()
+      .get(`/api/notas/curso/${institucion.cursoId}`)
+      .set(con(institucion.profesor.token))
+      .expect(200);
+    expect(body.map((n: { id: string }) => n.id)).not.toContain(nueva.body.id);
+  });
+
   it('desactivar a un usuario corta su sesión y su ingreso, y reactivarlo los devuelve', async () => {
     const coordinador = con(institucion.coordinador.token);
     const ruta = `/api/usuarios/${institucion.profesor.id}/activo`;

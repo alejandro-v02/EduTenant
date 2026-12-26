@@ -60,7 +60,7 @@ No existe un endpoint público para crear el primer superadministrador (sería u
 - `usuarios` (edición) — `PATCH /api/usuarios/:id`, `PATCH /api/usuarios/:id/activo`, sólo el coordinador y sólo sobre profesores y estudiantes de su institución
 - `matriculas` — `POST /api/matriculas`, `GET /api/matriculas/curso/:cursoId`, `GET /api/matriculas/mias`
 - `asistencia` — `POST /api/asistencia`, `GET /api/asistencia/curso/:cursoId`, `GET /api/asistencia/mia`
-- `notas` — `POST /api/notas`, `PATCH /api/notas/:id`, `GET /api/notas/curso/:cursoId`, `GET /api/notas/mias`
+- `notas` — `POST /api/notas`, `PATCH /api/notas/:id`, `DELETE /api/notas/:id`, `GET /api/notas/curso/:cursoId`, `GET /api/notas/mias`
 - `materiales` — `POST /api/materiales`, `GET /api/materiales/curso/:cursoId`
 
 ## Estructura (arquitectura hexagonal por módulo)
