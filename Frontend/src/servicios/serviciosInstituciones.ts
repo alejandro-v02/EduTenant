@@ -28,3 +28,17 @@ export function listarInstituciones(): Promise<Institucion[]> {
 export function obtenerInstitucionPorId(id: string): Promise<ResumenInstitucion> {
   return clienteApi.get<ResumenInstitucion>(`/superadministrador/instituciones/${id}`).then((r) => r.data);
 }
+
+/** El superadministrador puede además cambiar el plan. */
+export function actualizarInstitucion(
+  id: string,
+  datos: DatosActualizarInstitucion & { plan?: string },
+): Promise<Institucion> {
+  return clienteApi.patch<Institucion>(`/superadministrador/instituciones/${id}`, datos).then((r) => r.data);
+}
+
+export function cambiarEstadoInstitucion(id: string, activo: boolean): Promise<Institucion> {
+  return clienteApi
+    .patch<Institucion>(`/superadministrador/instituciones/${id}/activo`, { activo })
+    .then((r) => r.data);
+}
