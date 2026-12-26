@@ -71,6 +71,15 @@ export class UsuariosService {
     return aUsuarioPublico(actualizado);
   }
 
+  /**
+   * Desactivar impide iniciar sesión y corta las sesiones abiertas en la siguiente petición
+   * (la estrategia JWT y la renovación comprueban `activo`); los datos se conservan.
+   */
+  async cambiarEstado(institucionId: string, usuarioId: string, activo: boolean): Promise<UsuarioPublico> {
+    const usuario = await this.buscarGestionable(institucionId, usuarioId, activo ? 'activar' : 'desactivar');
+    return aUsuarioPublico(await this.usuarioRepositorio.actualizarActivo(usuario.id, activo));
+  }
+
   /** El coordinador sólo puede restablecer la clave de profesores/estudiantes de su propia institución. */
   async restablecerClave(institucionId: string, usuarioId: string, claveNueva: string): Promise<void> {
     const usuario = await this.buscarGestionable(institucionId, usuarioId, 'restablecer la clave');

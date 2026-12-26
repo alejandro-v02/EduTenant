@@ -19,6 +19,7 @@ describe('UsuariosService', () => {
       'listarPorInstitucionYRol',
       'listarEstudiantesDeProfesor',
       'actualizarPerfil',
+      'actualizarActivo',
       'actualizarPasswordHash',
     );
     servicio = new UsuariosService(repositorio);
@@ -73,6 +74,31 @@ describe('UsuariosService', () => {
 
     it.each(['nombre', 'email'])('no permite dejar vacío el campo %s', async (campo) => {
       await expect(actualizar({ [campo]: null })).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('cambiarEstado', () => {
+    it.each([true, false])('pone activo=%s a un usuario de la institución', async (activo) => {
+      repositorio.actualizarActivo.mockResolvedValue(crearUsuario({ activo }));
+
+      const resultado = await servicio.cambiarEstado(INSTITUCION, 'usuario-1', activo);
+
+      expect(repositorio.buscarPorIdEnInstitucion).toHaveBeenCalledWith('usuario-1', INSTITUCION);
+      expect(repositorio.actualizarActivo).toHaveBeenCalledWith('usuario-1', activo);
+      expect(resultado.activo).toBe(activo);
+    });
+
+    it('no existe en otra institución', async () => {
+      repositorio.buscarPorIdEnInstitucion.mockResolvedValue(null);
+
+      await expect(servicio.cambiarEstado(INSTITUCION, 'x', false)).rejects.toThrow(NotFoundException);
+    });
+
+    it.each([RolUsuario.COORDINADOR, RolUsuario.SUPERADMINISTRADOR])('no permite desactivar a un %s', async (rol) => {
+      repositorio.buscarPorIdEnInstitucion.mockResolvedValue(crearUsuario({ rol }));
+
+      await expect(servicio.cambiarEstado(INSTITUCION, 'x', false)).rejects.toThrow(ForbiddenException);
+      expect(repositorio.actualizarActivo).not.toHaveBeenCalled();
     });
   });
 

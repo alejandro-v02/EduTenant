@@ -93,6 +93,29 @@ describe('Integridad de los datos (e2e)', () => {
     await http().patch(`/api/usuarios/${institucion.coordinador.id}`).set(auth).send({ apellido: 'Otro' }).expect(403);
   });
 
+  it('desactivar a un usuario corta su sesión y su ingreso, y reactivarlo los devuelve', async () => {
+    const coordinador = con(institucion.coordinador.token);
+    const ruta = `/api/usuarios/${institucion.profesor.id}/activo`;
+    const entrar = () =>
+      http().post('/api/autenticacion/login').send({ email: 'profesor1@e2e.test', clave: 'Clave12345' });
+
+    await http().patch(ruta).set(coordinador).send({ activo: false }).expect(200);
+    await http().get('/api/perfil').set(con(institucion.profesor.token)).expect(401);
+    await entrar().expect(401);
+    await http().patch(ruta).set(coordinador).send({ activo: 'no' }).expect(400);
+    // Desactivado, ya no puede reactivarse a sí mismo.
+    await http().patch(ruta).set(con(institucion.profesor.token)).send({ activo: true }).expect(401);
+
+    await http().patch(ruta).set(coordinador).send({ activo: true }).expect(200);
+    await entrar().expect(200);
+    await http().patch(ruta).set(con(institucion.profesor.token)).send({ activo: true }).expect(403);
+    await http()
+      .patch(`/api/usuarios/${institucion.coordinador.id}/activo`)
+      .set(coordinador)
+      .send({ activo: false })
+      .expect(403);
+  });
+
   it('no deja borrar un curso que ya tiene notas o asistencia', async () => {
     const auth = con(institucion.coordinador.token);
 

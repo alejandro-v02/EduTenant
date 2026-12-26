@@ -20,6 +20,7 @@ import { RolUsuario } from '../../../../compartido/tipos/rol.enum';
 import { UsuarioAutenticado } from '../../../../compartido/tipos/usuario-autenticado.interface';
 import { UsuariosService } from '../../aplicacion/usuarios.service';
 import { ActualizarUsuarioDto } from '../dto/actualizar-usuario.dto';
+import { CambiarEstadoUsuarioDto } from '../dto/cambiar-estado-usuario.dto';
 import { CrearEstudianteDto } from '../dto/crear-estudiante.dto';
 import { CrearProfesorDto } from '../dto/crear-profesor.dto';
 import { RestablecerClaveDto } from '../dto/restablecer-clave.dto';
@@ -67,6 +68,16 @@ export class UsuariosController {
     @Body() dto: ActualizarUsuarioDto,
   ) {
     return this.usuariosService.actualizar(institucionId, id, dto);
+  }
+
+  @Patch(':id/activo')
+  @Roles(RolUsuario.COORDINADOR)
+  cambiarEstado(
+    @InstitucionActual() institucionId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CambiarEstadoUsuarioDto,
+  ) {
+    return this.usuariosService.cambiarEstado(institucionId, id, dto.activo);
   }
 
   @Patch(':id/clave')

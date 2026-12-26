@@ -42,6 +42,7 @@ export abstract class UsuarioRepositorio {
   /** Estudiantes matriculados en al menos un curso que dicta el profesor. */
   abstract listarEstudiantesDeProfesor(institucionId: string, profesorId: string): Promise<Usuario[]>;
   abstract actualizarPerfil(id: string, cambios: DatosActualizarPerfil): Promise<Usuario>;
+  abstract actualizarActivo(id: string, activo: boolean): Promise<Usuario>;
   abstract actualizarPasswordHash(id: string, passwordHash: string): Promise<void>;
   abstract guardarTokenRecuperacion(usuarioId: string, tokenHash: string, expira: Date): Promise<void>;
   abstract buscarPorTokenRecuperacionValido(tokenHash: string): Promise<Usuario | null>;

@@ -93,6 +93,15 @@ export class UsuariosRepositorioTypeOrm implements UsuarioRepositorio {
     return this.guardar(entidad);
   }
 
+  async actualizarActivo(id: string, activo: boolean): Promise<Usuario> {
+    const entidad = await this.repositorio.findOne({ where: { id } });
+    if (!entidad) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    entidad.activo = activo;
+    return this.aDominio(await this.repositorio.save(entidad));
+  }
+
   async actualizarPasswordHash(id: string, passwordHash: string): Promise<void> {
     // La nueva contraseña y el fin de las sesiones anteriores se escriben en la misma sentencia.
     const resultado = await this.repositorio.update(
